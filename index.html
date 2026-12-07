@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Ujian Online SMAN 1 Pronojiwo</title>
+<style>
+:root{--ink:#1d2a35;--paper:#f6f7f3;--card:#fff;--line:#d9ddd5;--main:#0f766e;--mainx:#0b5a54;--warn:#b45309;--lock:#9aa3a0;--red:#b91c1c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper);-webkit-user-select:none;user-select:none}
+textarea,input{-webkit-user-select:text;user-select:text}
+[hidden]{display:none!important}
+.v{min-height:100%;display:flex;flex-direction:column}
+#v-login,#v-akhir{justify-content:center;align-items:center;padding:20px}
+.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}
+h1{font:700 22px/1.25 Georgia,serif;margin:0 0 4px}
+.sub{color:#5b6a73;margin:0 0 18px;font-size:14px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;padding:12px;border:1px solid #b8beb6;border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #5eead4;outline-offset:1px}
+.b{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 16px;background:var(--main);color:#fff;cursor:pointer}
+.b:active{background:var(--mainx)}.b:disabled{opacity:.5}
+.b.g{background:#e8ebe6;color:var(--ink)}
+.full{width:100%;margin-top:18px}
+#err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#hj{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm{font-size:13px;text-align:right;white-space:nowrap}.tm b{font:700 17px ui-monospace,Consolas,monospace}
+.red{color:#fca5a5}
+main{flex:1;padding:16px 14px 110px;max-width:720px;width:100%;margin:0 auto}
+#info{font-size:13px;color:#5b6a73;margin-bottom:8px}
+#teks{font:19px/1.55 Georgia,serif;white-space:pre-wrap;margin-bottom:14px}
+#img{max-width:100%;border-radius:8px;margin-bottom:14px}
+.op{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;color:var(--ink)}
+.op i{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid #8a948f;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.op.on{border-color:var(--main);background:#e6f4f1}.op.on i{background:var(--main);border-color:var(--main);color:#fff}
+#uraian{min-height:180px;resize:vertical}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
+footer .b{flex:1;padding:12px 6px}
+#bragu.on{background:var(--warn);color:#fff}
+#bgrid{flex:0 0 auto}
+.ov{position:fixed;inset:0;background:rgba(20,30,38,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sh{background:var(--card);width:100%;max-width:520px;border-radius:14px 14px 0 0;padding:18px;max-height:80vh;overflow:auto}
+.sh h2{font:700 18px Georgia,serif;margin:0 0 6px}.sh p{margin:0 0 14px}
+.act{display:flex;gap:8px;margin-top:6px}.act .b{flex:1}
+.gr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.gr button{font:inherit;font-weight:700;height:46px;border-radius:8px;border:1.5px solid #8a948f;background:#fff;color:var(--ink)}
+.gr .j{background:var(--main);border-color:var(--main);color:#fff}
+.gr .r{background:var(--warn);border-color:var(--warn);color:#fff}
+.gr .k{background:#e3e6e2;border-color:#e3e6e2;color:var(--lock);text-decoration:line-through}
+.gr .c{outline:3px solid var(--ink);outline-offset:1px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#5b6a73;margin-top:12px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:30;max-width:90%}
+#hasil{font:700 28px Georgia,serif;margin:12px 0 0}
+</style>
+</head>
+<body>
+<section id="v-login" class="v">
+  <div class="box">
+    <h1>Ujian Online</h1>
+    <p class="sub">SMA Negeri 1 Pronojiwo</p>
+    <label for="nis">NIS</label>
+    <input id="nis" inputmode="numeric" autocomplete="off">
+    <label for="tk">Token ujian</label>
+    <input id="tk" autocomplete="off" autocapitalize="characters">
+    <button id="bmasuk" class="b full">Mulai ujian</button>
+    <div id="err"></div>
+  </div>
+</section>
+
+<section id="v-ujian" class="v" hidden>
+  <header>
+    <div id="hj"></div>
+    <div class="tm">Soal <b id="tqv">--:--</b> &nbsp; Total <b id="ttv">--:--</b></div>
+  </header>
+  <main>
+    <div id="info"></div>
+    <div id="teks"></div>
+    <img id="img" alt="Gambar soal" hidden>
+    <div id="opsi"></div>
+    <textarea id="uraian" placeholder="Tulis jawaban di sini" hidden></textarea>
+  </main>
+  <footer>
+    <button id="bprev" class="b g">Sebelumnya</button>
+    <button id="bragu" class="b g">Ragu-ragu</button>
+    <button id="bnext" class="b">Berikutnya</button>
+    <button id="bgrid" class="b g" aria-label="Daftar soal">Daftar</button>
+  </footer>
+</section>
+
+<section id="v-akhir" class="v" hidden>
+  <div class="box">
+    <h1>Ujian selesai</h1>
+    <p class="sub">Jawaban Anda sudah terkumpul. Silakan tutup aplikasi.</p>
+    <div id="hasil"></div>
+  </div>
+</section>
+
+<div id="modal" class="ov" hidden><div class="sh"><h2 id="mt"></h2><p id="mb"></p><div id="ma" class="act"></div></div></div>
+<div id="sheet" class="ov" hidden><div class="sh"><h2>Daftar soal</h2><div id="gr" class="gr"></div>
+  <div class="lg"><span>Hijau: dijawab</span><span>Oranye: ragu-ragu</span><span>Putih: belum dijawab</span><span>Abu-abu: waktu habis</span></div>
+  <div class="act"><button id="gtutup" class="b g">Tutup</button></div></div></div>
+<div id="toast" hidden></div>
+
+<script>
+const API='https://mlkhinrumhymhoyvedaw.supabase.co/rest/v1/rpc/';
+const KEY='sb_publishable_Mm2VCnYpWaKRf56eBwXRZw_PVFtbVTw';
+const $=i=>document.getElementById(i), L='ABCDE';
+let S=null,D=[],BK=true,cur=null,sq=0,st=0,last=0,done=false,dirty=false,syncing=false,tm=null,sv=null,away=false;
+
+const f=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const show=v=>['v-login','v-ujian','v-akhir'].forEach(x=>$(x).hidden=x!==v);
+function toast(t,ms){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,ms||3500)}
+function dlg(t,b,btns){$('mt').textContent=t;$('mb').textContent=b;const a=$('ma');a.innerHTML='';
+  btns.forEach(([l,fn,c])=>{const e=document.createElement('button');e.textContent=l;e.className='b '+(c||'');
+    e.onclick=()=>{$('modal').hidden=true;if(fn)fn()};a.appendChild(e)});$('modal').hidden=false}
+const keep=()=>{try{localStorage.setItem('cbt',JSON.stringify(S))}catch(e){}};
+const drop=()=>{try{localStorage.removeItem('cbt')}catch(e){}};
+const P=()=>({p_sesi:S.sid,p_rahasia:S.rh});
+
+async function rpc(fn,a){
+  let r;
+  try{r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a)})}
+  catch(e){throw new Error('Tidak ada koneksi internet')}
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((j&&j.message)||'Terjadi kesalahan, coba lagi');
+  return j;
+}
+
+async function masuk(){
+  const n=$('nis').value.trim(),t=$('tk').value.trim();$('err').textContent='';
+  if(!n||!t){$('err').textContent='Isi NIS dan token ujian.';return}
+  $('bmasuk').disabled=true;
+  try{const r=await rpc('siswa_masuk',{p_nis:n,p_token:t});
+    S={sid:r.sesi_id,rh:r.rahasia,nama:r.nama,judul:r.judul};keep();await mulai()}
+  catch(e){$('err').textContent=e.message}
+  $('bmasuk').disabled=false;
+}
+async function status(){
+  const s=await rpc('ambil_status',P());D=s.daftar||[];BK=s.boleh_kembali;st=s.sisa_total_detik;last=Date.now();return s}
+async function mulai(){
+  const s=await status();
+  if(s.status==='selesai')return akhir(s.nilai);
+  $('hj').textContent=S.judul+' - '+S.nama;show('v-ujian');startTick();
+  const a=D.find(x=>x.soal_id===s.soal_aktif&&!x.terkunci)||D.find(x=>!x.terkunci);
+  if(!a)return fin();
+  await buka(a.soal_id);
+}
+async function buka(id){
+  try{
+    await flush();
+    const q=await rpc('buka_soal',{...P(),p_soal:id});
+    if(q.selesai)return akhir();
+    cur=q;sq=q.sisa_detik;st=q.sisa_total_detik;last=Date.now();BK=q.boleh_kembali;render();
+  }catch(e){
+    toast(e.message);
+    if(/habis|kembali/i.test(e.message)&&!syncing){syncing=true;try{await auto()}catch(_){}syncing=false}
+  }
+}
+function render(){
+  const q=cur;
+  $('info').textContent='Soal '+q.no+' dari '+q.total+', bobot '+q.bobot;
+  $('teks').textContent=q.teks;
+  const im=$('img');if(q.gambar_url){im.src=q.gambar_url;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}
+  const o=$('opsi'),u=$('uraian');o.innerHTML='';
+  if(q.tipe==='pg'){
+    u.hidden=true;
+    q.opsi.forEach((t,i)=>{
+      const b=document.createElement('button');b.className='op'+(q.jawaban_pos===i?' on':'');
+      b.innerHTML='<i></i><span></span>';b.firstChild.textContent=L[i];b.lastChild.textContent=t;
+      b.onclick=()=>{q.jawaban_pos=q.jawaban_pos===i?null:i;
+        [...o.children].forEach((c,k)=>c.classList.toggle('on',q.jawaban_pos===k));simpan()};
+      o.appendChild(b)});
+  }else{u.hidden=false;u.value=q.jawaban_teks||''}
+  $('bprev').hidden=!BK;
+  $('bnext').textContent=D.findIndex(x=>x.soal_id===q.soal_id)===D.length-1?'Selesai':'Berikutnya';
+  $('bragu').classList.toggle('on',!!q.ragu);
+  window.scrollTo(0,0);
+}
+async function simpan(){
+  const q=cur;if(!q)return;
+  try{
+    await rpc('simpan_jawaban',{...P(),p_soal:q.soal_id,p_pos:q.tipe==='pg'?(q.jawaban_pos==null?null:q.jawaban_pos):null,
+      p_teks:q.tipe==='uraian'?(q.jawaban_teks||''):null,p_ragu:!!q.ragu});
+    dirty=false;
+    const it=D.find(x=>x.soal_id===q.soal_id);
+    if(it){it.terjawab=q.tipe==='pg'?q.jawaban_pos!=null:!!(q.jawaban_teks||'').trim();it.ragu=!!q.ragu}
+  }catch(e){
+    dirty=true;
+    if(/habis|berakhir|valid/i.test(e.message)){dirty=false;toast(e.message);if(!syncing){syncing=true;try{await auto()}catch(_){}syncing=false}}
+    else toast('Jawaban belum tersimpan. Mencoba lagi...');
+  }
+}
+async function flush(){if(sv){clearTimeout(sv);sv=null;await simpan()}else if(dirty)await simpan()}
+async function go(d){
+  await flush();
+  let i=D.findIndex(x=>x.soal_id===cur.soal_id)+d;
+  while(i>=0&&i<D.length){if(!D[i].terkunci)return buka(D[i].soal_id);i+=d}
+  if(d>0)konfirm();else toast('Tidak ada soal sebelumnya yang masih terbuka');
+}
+async function auto(){
+  const s=await status();
+  if(s.status==='selesai')return akhir(s.nilai);
+  const c=D.find(x=>x.soal_id===(cur&&cur.soal_id));
+  if(c&&!c.terkunci&&c.sisa_detik>0){sq=c.sisa_detik;last=Date.now();return}
+  const i=D.indexOf(c);
+  const n=D.slice(i+1).find(x=>!x.terkunci)||D.find(x=>!x.terkunci&&x!==c);
+  if(n)await buka(n.soal_id);else await fin();
+}
+async function fin(){
+  try{const r=await rpc('selesaikan',P());akhir(r.nilai)}catch(e){toast(e.message)}
+}
+function konfirm(){
+  const b=D.filter(x=>!x.terjawab).length,r=D.filter(x=>x.ragu).length;
+  dlg('Kumpulkan ujian?','Belum dijawab: '+b+' soal. Ragu-ragu: '+r+' soal. Setelah dikumpulkan, jawaban tidak bisa diubah.',
+    [['Kembali',null,'g'],['Kumpulkan',async()=>{await flush();fin()}]]);
+}
+function daftar(){
+  const g=$('gr');g.innerHTML='';
+  D.forEach(x=>{
+    const b=document.createElement('button');b.textContent=x.no;
+    b.className=x.terkunci?'k':x.ragu?'r':x.terjawab?'j':'';
+    if(cur&&x.soal_id===cur.soal_id)b.classList.add('c');
+    b.disabled=x.terkunci||!BK;
+    b.onclick=()=>{$('sheet').hidden=true;if(!cur||x.soal_id!==cur.soal_id)buka(x.soal_id)};
+    g.appendChild(b)});
+  $('sheet').hidden=false;
+}
+function startTick(){
+  clearInterval(tm);
+  tm=setInterval(async()=>{
+    if(done||!cur)return;
+    const n=Date.now(),dt=(n-last)/1000;last=n;sq-=dt;st-=dt;
+    $('tqv').textContent=f(sq);$('ttv').textContent=f(st);$('tqv').classList.toggle('red',sq<=10);
+    if(dirty&&!syncing)simpan();
+    if((sq<=0||st<=0)&&!syncing){syncing=true;try{await auto()}catch(e){}syncing=false}
+  },1000);
+}
+function pelanggaran(){
+  if(!S||done||!cur)return;
+  rpc('catat_pelanggaran',{...P(),p_jenis:'keluar halaman'}).then(r=>{
+    if(r.selesai){akhir();return}
+    dlg('Anda keluar dari halaman ujian','Pelanggaran tercatat: '+r.pelanggaran+(r.maks>0?' dari '+r.maks+'. Jika mencapai batas, ujian otomatis dikumpulkan.':'.'),[['Mengerti']]);
+  }).catch(()=>{});
+}
+function akhir(n){
+  done=true;clearInterval(tm);drop();$('modal').hidden=true;$('sheet').hidden=true;
+  $('hasil').textContent=(n!=null)?'Nilai Anda: '+n:'';show('v-akhir');
+}
+
+$('bmasuk').onclick=masuk;
+$('tk').onkeydown=e=>{if(e.key==='Enter')masuk()};
+$('bprev').onclick=()=>go(-1);
+$('bnext').onclick=()=>go(1);
+$('bgrid').onclick=daftar;
+$('gtutup').onclick=()=>$('sheet').hidden=true;
+$('bragu').onclick=()=>{if(!cur)return;cur.ragu=!cur.ragu;$('bragu').classList.toggle('on',cur.ragu);simpan()};
+$('uraian').oninput=e=>{cur.jawaban_teks=e.target.value;clearTimeout(sv);sv=setTimeout(()=>{sv=null;simpan()},900)};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(!away){away=true;pelanggaran()}}else away=false});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+(async()=>{
+  let s=null;try{s=JSON.parse(localStorage.getItem('cbt'))}catch(e){}
+  if(s&&s.sid){S=s;try{await mulai();return}catch(e){if(/valid|masuk kembali/i.test(e.message)){drop();S=null}}}
+  show('v-login');
+})();
+</script>
+</body>
+</html>
