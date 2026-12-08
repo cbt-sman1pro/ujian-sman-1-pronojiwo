@@ -93,13 +93,13 @@ async function vList(){
   }catch(e){msg(e.message,1)}}
 
 async function uform(id){
-  let u={judul:'',mapel:'',token:tok(),mulai:new Date().toISOString(),selesai:new Date(Date.now()+864e5).toISOString(),durasi_total_menit:90,detik_per_bobot:60,boleh_kembali:true,acak_soal:true,acak_opsi:true,maks_pelanggaran:3,tampilkan_nilai:false,status:'draf'},ks=[];
+  let u={judul:'',mapel:'',token:tok(),mulai:new Date().toISOString(),selesai:new Date(Date.now()+864e5).toISOString(),durasi_total_menit:90,detik_per_bobot:60,boleh_kembali:true,acak_soal:true,acak_opsi:true,maks_pelanggaran:3,tunda_berikutnya_persen:0,tampilkan_nilai:false,status:'draf'},ks=[];
   try{if(id){u=(await api('GET','/rest/v1/ujian?id=eq.'+id))[0];ks=(await api('GET','/rest/v1/ujian_kelas?ujian_id=eq.'+id)).map(x=>x.kelas_id)}}catch(e){return msg(e.message,1)}
   const cb=(n,t,v)=>'<label><input type="checkbox" id="'+n+'" '+(v?'checked':'')+'> '+t+'</label>';
   page('<h1>'+(id?'Pengaturan ujian':'Ujian baru')+'</h1><div class="card"><label>Judul</label><input id="f_judul" value="'+esc(u.judul)+'"><div class="row"><div><label>Mata pelajaran</label><input id="f_mapel" value="'+esc(u.mapel)+'"></div><div><label>Token (dibagikan ke siswa)</label><input id="f_token" value="'+esc(u.token)+'"></div></div>'+
     '<div class="row"><div><label>Mulai</label><input type="datetime-local" id="f_mulai" value="'+loc(u.mulai)+'"></div><div><label>Selesai (batas masuk)</label><input type="datetime-local" id="f_selesai" value="'+loc(u.selesai)+'"></div></div>'+
     '<div class="row"><div><label>Durasi total (menit)</label><input type="number" id="f_dur" min="1" value="'+u.durasi_total_menit+'"></div><div><label>Detik per bobot (jatah soal)</label><input type="number" id="f_dpb" min="1" value="'+u.detik_per_bobot+'"></div><div><label>Maks pelanggaran (0 = tanpa batas)</label><input type="number" id="f_mp" min="0" value="'+u.maks_pelanggaran+'"></div></div>'+
-    '<label>Kelas peserta</label>'+(KLS.length?KLS.map(k=>'<label style="font-weight:400"><input type="checkbox" class="kl" value="'+k.id+'" '+(ks.includes(k.id)?'checked':'')+'> '+esc(k.nama)+'</label>').join(''):'<p class="mut">Belum ada kelas. Minta admin menambahkannya.</p>')+
+    '<div class="row"><div><label>Bekukan tombol Berikutnya (% dari jatah waktu soal)</label><input type="number" id="f_tp" min="0" max="100" value="'+(u.tunda_berikutnya_persen||0)+'"><p class="mut">0 = tidak dibekukan. 50 = baru bisa pindah soal setelah separuh jatah waktu. 100 = sampai waktu soal habis. Berlaku juga untuk tombol Sebelumnya dan Daftar.</p></div></div><label>Kelas peserta</label>'+(KLS.length?KLS.map(k=>'<label style="font-weight:400"><input type="checkbox" class="kl" value="'+k.id+'" '+(ks.includes(k.id)?'checked':'')+'> '+esc(k.nama)+'</label>').join(''):'<p class="mut">Belum ada kelas. Minta admin menambahkannya.</p>')+
     '<div class="row" style="margin-top:8px"><div>'+cb('f_bk','Boleh kembali ke soal sebelumnya',u.boleh_kembali)+cb('f_as','Acak urutan soal',u.acak_soal)+'</div><div>'+cb('f_ao','Acak urutan pilihan',u.acak_opsi)+cb('f_tn','Tampilkan nilai ke siswa',u.tampilkan_nilai)+'</div></div>'+
     '<label>Status</label><select id="f_st"><option value="draf">Draf (siswa belum bisa masuk)</option><option value="aktif">Aktif (siswa bisa masuk)</option><option value="tutup">Tutup</option></select>'+
     '<div class="acts"><button class="b" data-a="usave" data-id="'+(id||'')+'">Simpan</button><button class="b g" data-a="list">Batal</button></div></div>');
@@ -108,7 +108,7 @@ async function usave(id){
   const v=n=>$('#'+n).value,c=n=>$('#'+n).checked;
   if(!v('f_judul').trim()||!v('f_token').trim())return msg('Judul dan token wajib diisi',1);
   const d={judul:v('f_judul').trim(),mapel:v('f_mapel').trim()||null,token:v('f_token').trim().toUpperCase(),mulai:new Date(v('f_mulai')).toISOString(),selesai:new Date(v('f_selesai')).toISOString(),
-    durasi_total_menit:+v('f_dur'),detik_per_bobot:+v('f_dpb'),maks_pelanggaran:+v('f_mp'),boleh_kembali:c('f_bk'),acak_soal:c('f_as'),acak_opsi:c('f_ao'),tampilkan_nilai:c('f_tn'),status:v('f_st')};
+    durasi_total_menit:+v('f_dur'),detik_per_bobot:+v('f_dpb'),maks_pelanggaran:+v('f_mp'),tunda_berikutnya_persen:Math.min(100,Math.max(0,+v('f_tp')||0)),boleh_kembali:c('f_bk'),acak_soal:c('f_as'),acak_opsi:c('f_ao'),tampilkan_nilai:c('f_tn'),status:v('f_st')};
   if(!(new Date(d.selesai)>new Date(d.mulai)))return msg('Waktu selesai harus setelah mulai',1);
   try{
     let uid=id;
