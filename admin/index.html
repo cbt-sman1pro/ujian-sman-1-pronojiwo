@@ -78,7 +78,7 @@ async function login(){
   }catch(e){A=null;$('#le').textContent=e.message}
   $('#bl').disabled=false}
 async function mulai(){$('#lg').hidden=true;app.hidden=false;await tab(TAB)}
-function page(h){app.innerHTML='<header><b>CBT SMAN 1 Pronojiwo - Admin</b><span>'+esc(A.nama)+' ('+ROLE[A.role]+') <button class="b g sm" data-a="out">Keluar</button></span></header><main><div class="tabs">'+
+function page(h){app.innerHTML='<header><b>CBT SMAN 1 Pronojiwo - Admin</b><span>'+esc(A.nama)+' ('+ROLE[A.role]+') <button class="b g sm" data-a="mypw">Ganti sandi saya</button> <button class="b g sm" data-a="out">Keluar</button></span></header><main><div class="tabs">'+
   [['akun','Akun guru'],['kelas','Kelas'],['siswa','Siswa']].map(t=>'<button class="b'+(TAB===t[0]?'':' g')+'" data-a="tab" data-id="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+h+'</main>'}
 async function tab(t){
   TAB=t;page('<p class="mut">Memuat...</p>');
@@ -88,7 +88,7 @@ async function tab(t){
 async function vAkun(){
   const P=await api('GET','/rest/v1/profiles?order=role,nama'),n=r=>P.filter(x=>x.role===r&&x.aktif).length;
   const can=p=>A.role==='admin'?true:p.role==='guru';
-  page('<div class="card"><h2>Tambah akun</h2><p class="mut">Admin pembantu: '+n('admin_pembantu')+' dari 5 · Guru: '+n('guru')+' dari 30 (akun aktif)</p><div class="row"><div><label>Username</label><input id="a_u" autocapitalize="none"></div><div><label>Nama lengkap</label><input id="a_n"></div><div><label>Password awal</label><input id="a_p" type="text"></div><div><label>Peran</label><select id="a_r"><option value="guru">Guru</option>'+(A.role==='admin'?'<option value="admin_pembantu">Admin pembantu</option>':'')+'</select></div></div><div class="acts"><button class="b" data-a="akunadd">Tambah akun</button></div></div>'+
+  page('<div class="card"><h2>Tambah akun</h2><p class="mut">Admin pembantu: '+n('admin_pembantu')+' dari 5 · Guru: '+n('guru')+' (tanpa batas jumlah)</p><div class="row"><div><label>Username</label><input id="a_u" autocapitalize="none"></div><div><label>Nama lengkap</label><input id="a_n"></div><div><label>Password (bebas)</label><input id="a_p" type="text"></div><div><label>Peran</label><select id="a_r"><option value="guru">Guru</option>'+(A.role==='admin'?'<option value="admin_pembantu">Admin pembantu</option>':'')+'</select></div></div><div class="acts"><button class="b" data-a="akunadd">Tambah akun</button></div></div>'+
     '<div class="card sc"><table><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Status</th><th></th></tr>'+
     P.map(p=>'<tr><td>'+esc(p.username)+'</td><td>'+esc(p.nama)+'</td><td>'+ROLE[p.role]+'</td><td><span class="tag '+(p.aktif?'ok':'no')+'">'+(p.aktif?'aktif':'nonaktif')+'</span></td><td>'+
       (can(p)&&(p.role!=='admin'||p.id===A.uid)?'<button class="b sm g" data-a="akunpw" data-id="'+p.id+'" data-q="'+esc(p.username)+'">Reset password</button> ':'')+
@@ -132,9 +132,10 @@ async function simp(){
   }catch(e){msg(e.message,1)}}
 
 const H={
+  mypw:()=>ask('Ganti sandi saya','Ketik password baru Anda:',async v=>{if(!v)return msg('Password tidak boleh kosong',1);try{await api('POST','/rest/v1/rpc/ganti_sandi_saya',{p_baru:v});msg('Sandi Anda sudah diganti')}catch(e){msg(e.message,1)}},'Simpan','Password baru'),
   out(){A=null;try{sessionStorage.removeItem('adm')}catch(e){}location.reload()},
   tab:i=>tab(i),akunadd,kadd,sadd,simp,
-  akunpw:(i,q)=>ask('Reset password','Password baru untuk '+q+' (minimal 6 karakter):',async v=>{try{await api('POST','/rest/v1/rpc/reset_password_akun',{p_id:i,p_password:v||''});msg('Password '+q+' diubah')}catch(e){msg(e.message,1)}},'Simpan','Password baru'),
+  akunpw:(i,q)=>ask('Reset password','Password baru untuk '+q+':',async v=>{try{await api('POST','/rest/v1/rpc/reset_password_akun',{p_id:i,p_password:v||''});msg('Password '+q+' diubah')}catch(e){msg(e.message,1)}},'Simpan','Password baru'),
   akuntg:async(i,q)=>{try{await api('PATCH','/rest/v1/profiles?id=eq.'+i,{aktif:q==='1'});vAkun()}catch(e){msg(e.message,1)}},
   kdel:(i,q)=>ask('Hapus kelas '+q+'?','Siswa di kelas ini tidak terhapus, tetapi kelasnya menjadi kosong.',async()=>{try{await api('DELETE','/rest/v1/kelas?id=eq.'+i);vKelas2()}catch(e){msg(e.message,1)}}),
   stg:async(i,q)=>{try{await api('PATCH','/rest/v1/siswa?id=eq.'+i,{aktif:q==='1'});tab('siswa')}catch(e){msg(e.message,1)}},
