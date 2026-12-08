@@ -25,7 +25,7 @@ textarea{min-height:90px}
 .mut{color:#5b6a73;font-size:13px}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
 .sc{overflow-x:auto}
-.opt{display:flex;gap:8px;align-items:center;margin-top:6px}.opt span{font-weight:700;width:18px}
+.opt{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.opt span{font-weight:700;width:18px}
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:30;max-width:90%}
 #msg.e{background:var(--red)}
 .ov{position:fixed;inset:0;background:rgba(20,30,38,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
@@ -88,27 +88,27 @@ async function vList(){
   try{
     const L=await api('GET','/rest/v1/ujian?select=*&order=created_at.desc');
     page('<h1>Ujian saya</h1><button class="b" data-a="uform">+ Buat ujian baru</button><div style="margin-top:14px">'+
-      (L.length?L.map(u=>'<div class="card"><b>'+esc(u.judul)+'</b> <span class="tag '+u.status+'">'+u.status+'</span><div class="mut">'+esc(u.mapel||'')+' · Token: <b>'+esc(u.token)+'</b> · '+tgl(u.mulai)+' s.d. '+tgl(u.selesai)+'</div>'+
+      (L.length?L.map(u=>'<div class="card"><b>'+esc(u.judul)+'</b> <span class="tag '+(u.status==='aktif'?'aktif':'tutup')+'">'+(u.status==='aktif'?'aktif':'nonaktif')+'</span><div class="mut">'+esc(u.mapel||'')+' · Token: <b>'+esc(u.token)+'</b> · '+tgl(u.mulai)+' s.d. '+tgl(u.selesai)+'</div>'+
         '<div class="acts"><button class="b sm" data-a="soal" data-id="'+u.id+'">Soal</button><button class="b sm g" data-a="rekap" data-id="'+u.id+'">Nilai</button><button class="b sm g" data-a="uform" data-id="'+u.id+'">Pengaturan</button><button class="b sm d" data-a="udel" data-id="'+u.id+'">Hapus</button></div></div>').join(''):'<p class="mut">Belum ada ujian.</p>')+'</div>');
   }catch(e){msg(e.message,1)}}
 
 async function uform(id){
-  let u={judul:'',mapel:'',token:tok(),mulai:new Date().toISOString(),selesai:new Date(Date.now()+864e5).toISOString(),durasi_total_menit:90,detik_per_bobot:60,boleh_kembali:true,acak_soal:true,acak_opsi:true,maks_pelanggaran:3,tunda_berikutnya_persen:0,tampilkan_nilai:false,status:'draf'},ks=[];
+  let u={judul:'',mapel:'',token:tok(),mulai:new Date().toISOString(),selesai:new Date(Date.now()+864e5).toISOString(),durasi_total_menit:90,detik_per_bobot:60,boleh_kembali:true,acak_soal:true,acak_opsi:true,maks_pelanggaran:3,tunda_berikutnya_persen:0,selesai_aktif_menit:10,tampilkan_nilai:false,status:'draf'},ks=[];
   try{if(id){u=(await api('GET','/rest/v1/ujian?id=eq.'+id))[0];ks=(await api('GET','/rest/v1/ujian_kelas?ujian_id=eq.'+id)).map(x=>x.kelas_id)}}catch(e){return msg(e.message,1)}
   const cb=(n,t,v)=>'<label><input type="checkbox" id="'+n+'" '+(v?'checked':'')+'> '+t+'</label>';
-  page('<h1>'+(id?'Pengaturan ujian':'Ujian baru')+'</h1><div class="card"><label>Judul</label><input id="f_judul" value="'+esc(u.judul)+'"><div class="row"><div><label>Mata pelajaran</label><input id="f_mapel" value="'+esc(u.mapel)+'"></div><div><label>Token (dibagikan ke siswa)</label><input id="f_token" value="'+esc(u.token)+'"></div></div>'+
+  page('<h1>'+(id?'Pengaturan ujian':'Ujian baru')+'</h1><div class="card"><label>Judul</label><input id="f_judul" value="'+esc(u.judul)+'"><div class="row"><div><label>Mata pelajaran</label><input id="f_mapel" value="'+esc(u.mapel)+'"></div><div><label>Token ujian (otomatis)</label><input id="f_token" value="'+esc(u.token)+'" readonly style="background:#e8ebe6;font-weight:700;letter-spacing:2px"></div></div>'+
     '<div class="row"><div><label>Mulai</label><input type="datetime-local" id="f_mulai" value="'+loc(u.mulai)+'"></div><div><label>Selesai (batas masuk)</label><input type="datetime-local" id="f_selesai" value="'+loc(u.selesai)+'"></div></div>'+
     '<div class="row"><div><label>Durasi total (menit)</label><input type="number" id="f_dur" min="1" value="'+u.durasi_total_menit+'"></div><div><label>Detik per bobot (jatah soal)</label><input type="number" id="f_dpb" min="1" value="'+u.detik_per_bobot+'"></div><div><label>Maks pelanggaran (0 = tanpa batas)</label><input type="number" id="f_mp" min="0" value="'+u.maks_pelanggaran+'"></div></div>'+
-    '<div class="row"><div><label>Bekukan tombol Berikutnya (% dari jatah waktu soal)</label><input type="number" id="f_tp" min="0" max="100" value="'+(u.tunda_berikutnya_persen||0)+'"><p class="mut">0 = tidak dibekukan. 50 = baru bisa pindah soal setelah separuh jatah waktu. 100 = sampai waktu soal habis. Berlaku juga untuk tombol Sebelumnya dan Daftar.</p></div></div><label>Kelas peserta</label>'+(KLS.length?KLS.map(k=>'<label style="font-weight:400"><input type="checkbox" class="kl" value="'+k.id+'" '+(ks.includes(k.id)?'checked':'')+'> '+esc(k.nama)+'</label>').join(''):'<p class="mut">Belum ada kelas. Minta admin menambahkannya.</p>')+
+    '<div class="row"><div><label>Bekukan tombol Berikutnya (% dari jatah waktu soal)</label><input type="number" id="f_tp" min="0" max="100" value="'+(u.tunda_berikutnya_persen||0)+'"><p class="mut">0 = tidak dibekukan. 50 = baru bisa pindah soal setelah separuh jatah waktu. 100 = sampai waktu soal habis. Berlaku juga untuk tombol Sebelumnya dan Daftar.</p></div><div><label>Tombol Selesai aktif pada ... menit terakhir</label><input type="number" id="f_sm" min="0" value="'+(u.selesai_aktif_menit==null?10:u.selesai_aktif_menit)+'"><p class="mut">10 = siswa baru bisa mengumpulkan pada 10 menit terakhir. 0 = tombol Selesai selalu aktif.</p></div></div><label>Kelas peserta</label>'+(KLS.length?KLS.map(k=>'<label style="font-weight:400"><input type="checkbox" class="kl" value="'+k.id+'" '+(ks.includes(k.id)?'checked':'')+'> '+esc(k.nama)+'</label>').join(''):'<p class="mut">Belum ada kelas. Minta admin menambahkannya.</p>')+
     '<div class="row" style="margin-top:8px"><div>'+cb('f_bk','Boleh kembali ke soal sebelumnya',u.boleh_kembali)+cb('f_as','Acak urutan soal',u.acak_soal)+'</div><div>'+cb('f_ao','Acak urutan pilihan',u.acak_opsi)+cb('f_tn','Tampilkan nilai ke siswa',u.tampilkan_nilai)+'</div></div>'+
-    '<label>Status</label><select id="f_st"><option value="draf">Draf (siswa belum bisa masuk)</option><option value="aktif">Aktif (siswa bisa masuk)</option><option value="tutup">Tutup</option></select>'+
+    '<label>Status</label><select id="f_st"><option value="draf">Nonaktif (siswa belum bisa masuk)</option><option value="aktif">Aktif (siswa bisa masuk)</option></select>'+
     '<div class="acts"><button class="b" data-a="usave" data-id="'+(id||'')+'">Simpan</button><button class="b g" data-a="list">Batal</button></div></div>');
-  $('#f_st').value=u.status}
+  $('#f_st').value=u.status==='aktif'?'aktif':'draf'}
 async function usave(id){
   const v=n=>$('#'+n).value,c=n=>$('#'+n).checked;
   if(!v('f_judul').trim()||!v('f_token').trim())return msg('Judul dan token wajib diisi',1);
   const d={judul:v('f_judul').trim(),mapel:v('f_mapel').trim()||null,token:v('f_token').trim().toUpperCase(),mulai:new Date(v('f_mulai')).toISOString(),selesai:new Date(v('f_selesai')).toISOString(),
-    durasi_total_menit:+v('f_dur'),detik_per_bobot:+v('f_dpb'),maks_pelanggaran:+v('f_mp'),tunda_berikutnya_persen:Math.min(100,Math.max(0,+v('f_tp')||0)),boleh_kembali:c('f_bk'),acak_soal:c('f_as'),acak_opsi:c('f_ao'),tampilkan_nilai:c('f_tn'),status:v('f_st')};
+    durasi_total_menit:+v('f_dur'),detik_per_bobot:+v('f_dpb'),maks_pelanggaran:+v('f_mp'),tunda_berikutnya_persen:Math.min(100,Math.max(0,+v('f_tp')||0)),selesai_aktif_menit:Math.max(0,+v('f_sm')||0),boleh_kembali:c('f_bk'),acak_soal:c('f_as'),acak_opsi:c('f_ao'),tampilkan_nilai:c('f_tn'),status:v('f_st')};
   if(!(new Date(d.selesai)>new Date(d.mulai)))return msg('Waktu selesai harus setelah mulai',1);
   try{
     let uid=id;
@@ -118,7 +118,8 @@ async function usave(id){
     const ks=[...document.querySelectorAll('.kl:checked')].map(x=>({ujian_id:uid,kelas_id:+x.value}));
     if(ks.length)await api('POST','/rest/v1/ujian_kelas',ks);
     msg('Tersimpan');id?vList():soal(uid)
-  }catch(e){msg(/duplicate|unique/i.test(e.message)?'Token sudah dipakai ujian lain, ganti token':e.message,1)}}
+  }catch(e){if(!id&&/duplicate|unique/i.test(e.message)&&(usave.n=(usave.n||0)+1)<4){$('#f_token').value=tok();return usave(id)}
+    msg(e.message,1)}}
 
 async function soal(id){
   page('<p class="mut">Memuat...</p>');
@@ -131,34 +132,50 @@ async function soal(id){
         '<div class="acts"><button class="b sm g" data-a="sform" data-id="'+id+'" data-q="'+q.id+'">Ubah</button><button class="b sm d" data-a="sdel" data-id="'+id+'" data-q="'+q.id+'">Hapus</button></div></div>').join('')+'</div>')
   }catch(e){msg(e.message,1)}}
 
+/* ---------- GAMBAR (maks 25 KB, dikecilkan otomatis) ---------- */
+let OPG=[];
+async function kecil(f){
+  const url=URL.createObjectURL(f);
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('File bukan gambar yang valid'));i.src=url});
+  let sc=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));
+  for(let t=0;t<8;t++){
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    for(const q of [0.8,0.65,0.5,0.4]){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<=25*1024){URL.revokeObjectURL(url);return b}}
+    sc*=0.75}
+  URL.revokeObjectURL(url);throw new Error('Gambar terlalu rumit untuk dikecilkan ke 25 KB. Gunakan gambar yang lebih sederhana.')}
+async function unggah(f){
+  const b=await kecil(f),nm=crypto.randomUUID()+'.jpg';
+  await api('POST','/storage/v1/object/gambar-soal/'+nm,b,{'Content-Type':'image/jpeg'});
+  return U+'/storage/v1/object/public/gambar-soal/'+nm}
+const ot=o=>typeof o==='string'?o:((o&&o.t)||''),og=o=>(o&&typeof o==='object'&&o.g)||'';
+
 function sform(uid,qid){
   const q=qid?CUR.Q.find(x=>x.id===qid):{tipe:'pg',teks:'',opsi:['','','',''],bobot:1,durasi_detik:null,urutan:(CUR.Q.reduce((m,x)=>Math.max(m,x.urutan),0)+1),gambar_url:null};
   const kj=q.kunci_jawaban?(Array.isArray(q.kunci_jawaban)?q.kunci_jawaban[0]:q.kunci_jawaban):null,kc=kj?kj.jawaban-1:0,op=(q.opsi||[]).concat(['','','','','']).slice(0,5);
-  page('<button class="b g sm" data-a="soal" data-id="'+uid+'">&larr; Kembali</button><h1 style="margin-top:10px">'+(qid?'Ubah soal':'Soal baru')+'</h1><div class="card"><div class="row"><div><label>Jenis</label><select id="q_tipe"><option value="pg">Pilihan ganda</option><option value="uraian">Uraian</option></select></div><div><label>Nomor urut</label><input type="number" id="q_urut" min="1" value="'+q.urutan+'"></div><div><label>Bobot</label><input type="number" id="q_bobot" min="1" value="'+q.bobot+'"></div><div><label>Jatah waktu manual (detik)</label><input type="number" id="q_dur" min="1" placeholder="otomatis" value="'+(q.durasi_detik||'')+'"></div></div>'+
-    '<label>Teks soal</label><textarea id="q_teks">'+esc(q.teks)+'</textarea><label>Gambar (opsional)</label><input type="file" id="q_file" accept="image/*"><div id="q_img" class="mut">'+(q.gambar_url?'Gambar sudah ada. <a href="#" data-a="rmimg">Hapus gambar</a>':'')+'</div>'+
-    '<div id="q_pg"><label>Pilihan jawaban (pilih bulatan untuk kunci)</label>'+op.map((t,i)=>'<div class="opt"><span>'+'ABCDE'[i]+'</span><input type="radio" name="kc" value="'+i+'" '+(i===kc?'checked':'')+'><input class="qo" value="'+esc(t)+'"></div>').join('')+'</div>'+
+  OPG=op.map(og);
+  page('<button class="b g sm" data-a="soal" data-id="'+uid+'">&larr; Kembali</button><h1 style="margin-top:10px">'+(qid?'Ubah soal':'Soal baru')+'</h1><div class="card"><div class="row"><div><label>Nomor urut</label><input type="number" id="q_urut" min="1" value="'+q.urutan+'"></div><div><label>Bobot</label><input type="number" id="q_bobot" min="1" value="'+q.bobot+'"></div><div><label>Jatah waktu manual (detik)</label><input type="number" id="q_dur" min="1" placeholder="otomatis" value="'+(q.durasi_detik||'')+'"></div></div>'+
+    '<label>Teks soal</label><textarea id="q_teks">'+esc(q.teks)+'</textarea><label>Gambar soal (opsional, otomatis dikecilkan ke maks 25 KB)</label><input type="file" id="q_file" accept="image/*"><div id="q_img" class="mut">'+(q.gambar_url?'<img src="'+esc(q.gambar_url)+'" style="height:50px;vertical-align:middle"> Gambar sudah ada. <a href="#" data-a="rmimg">Hapus gambar</a>':'')+'</div>'+
+    '<div id="q_pg"><label>Pilihan jawaban (pilih bulatan untuk kunci; tiap pilihan boleh diberi gambar maks 25 KB)</label>'+
+    op.map((t,i)=>'<div class="opt"><b style="width:18px">'+'ABCDE'[i]+'</b><input type="radio" name="kc" value="'+i+'" '+(i===kc?'checked':'')+' style="flex:none"><input class="qo" value="'+esc(ot(t))+'" style="flex:1 1 200px"><input type="file" class="qf" accept="image/*" data-i="'+i+'" style="flex:1 1 100%;font-size:13px;padding:4px"><div class="mut" id="qg'+i+'" style="flex:1 1 100%">'+(og(t)?'<img src="'+esc(og(t))+'" style="height:40px;vertical-align:middle"> <a href="#" data-a="rmopg" data-id="'+i+'">hapus gambar pilihan</a>':'')+'</div></div>').join('')+'</div>'+
     '<div class="acts"><button class="b" data-a="ssave" data-id="'+uid+'" data-q="'+(qid||'')+'">Simpan soal</button></div></div>');
-  $('#q_tipe').value=q.tipe;$('#q_tipe').onchange=()=>$('#q_pg').hidden=$('#q_tipe').value!=='pg';$('#q_pg').hidden=q.tipe!=='pg';CUR.img=q.gambar_url}
+  CUR.img=q.gambar_url}
 async function ssave(uid,qid){
-  const tipe=$('#q_tipe').value,teks=$('#q_teks').value.trim();if(!teks)return msg('Teks soal wajib diisi',1);
-  let opsi=null,kunci=null;
-  if(tipe==='pg'){
-    const f=[...document.querySelectorAll('.qo')].map((x,i)=>[x.value.trim(),i]).filter(x=>x[0]);
-    if(f.length<2)return msg('Isi minimal 2 pilihan jawaban',1);
-    const sel=+(document.querySelector('input[name=kc]:checked')||{value:-1}).value,ix=f.findIndex(x=>x[1]===sel);
-    if(ix<0)return msg('Pilih kunci jawaban pada pilihan yang terisi',1);
-    opsi=f.map(x=>x[0]);kunci=ix+1}
+  const teks=$('#q_teks').value.trim();if(!teks)return msg('Teks soal wajib diisi',1);
+  const F=[...document.querySelectorAll('.qo')].map((x,i)=>({i,t:x.value.trim(),file:document.querySelector('.qf[data-i="'+i+'"]').files[0],g:OPG[i]||''})).filter(x=>x.t||x.file||x.g);
+  if(F.length<2)return msg('Isi minimal 2 pilihan jawaban (teks atau gambar)',1);
+  const sel=+(document.querySelector('input[name=kc]:checked')||{value:-1}).value,ix=F.findIndex(x=>x.i===sel);
+  if(ix<0)return msg('Pilih kunci jawaban pada pilihan yang terisi',1);
+  const btn=document.querySelector('[data-a=ssave]');btn.disabled=true;
   try{
-    let gb=CUR.img||null;const fl=$('#q_file').files[0];
-    if(fl){const nm=crypto.randomUUID()+'.'+(fl.name.split('.').pop()||'jpg').toLowerCase();
-      await api('POST','/storage/v1/object/gambar-soal/'+nm,fl,{'Content-Type':fl.type||'image/jpeg'});gb=U+'/storage/v1/object/public/gambar-soal/'+nm}
-    const d={ujian_id:uid,urutan:+$('#q_urut').value||1,tipe,teks,gambar_url:gb,opsi,bobot:+$('#q_bobot').value||1,durasi_detik:+$('#q_dur').value||null};
+    let gb=CUR.img||null;const fl=$('#q_file').files[0];if(fl)gb=await unggah(fl);
+    const opsi=await Promise.all(F.map(async x=>{const g=x.file?await unggah(x.file):x.g;return g?{t:x.t,g}:x.t}));
+    const d={ujian_id:uid,urutan:+$('#q_urut').value||1,tipe:'pg',teks,gambar_url:gb,opsi,bobot:+$('#q_bobot').value||1,durasi_detik:+$('#q_dur').value||null};
     let id=qid;
     if(qid)await api('PATCH','/rest/v1/soal?id=eq.'+qid,d);else id=(await api('POST','/rest/v1/soal',d,{Prefer:'return=representation'}))[0].id;
-    if(kunci)await api('POST','/rest/v1/kunci_jawaban',{soal_id:id,jawaban:kunci},{Prefer:'resolution=merge-duplicates'});
-    else await api('DELETE','/rest/v1/kunci_jawaban?soal_id=eq.'+id);
+    await api('POST','/rest/v1/kunci_jawaban',{soal_id:id,jawaban:ix+1},{Prefer:'resolution=merge-duplicates'});
     msg('Soal tersimpan');soal(uid)
-  }catch(e){msg(e.message,1)}}
+  }catch(e){msg(e.message,1);btn.disabled=false}}
 
 async function rekap(id){
   try{
@@ -170,16 +187,16 @@ function csv(){
   const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"',rows=[['NIS','Nama','Kelas','Status','Nilai','Pelanggaran']].concat(CUR.R.map(r=>[r.nis,r.nama,r.kelas,r.status,r.nilai,r.pelanggaran]));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='nilai-'+CUR.u.token+'.csv';a.click()}
 
-/* ---------- BANTUAN AI + TEMPEL SOAL ---------- */
+/* ---------- BANTUAN AI: GENERATE SOAL ---------- */
+let AIQ=[],AIU='';
 function ai(uid){
-  page('<button class="b g sm" data-a="soal" data-id="'+uid+'">&larr; Kembali</button><h1 style="margin-top:10px">Bantuan AI dan tempel soal</h1>'+
-  '<div class="card"><h2>Langkah 1. Buat perintah untuk AI</h2><p class="mut">Isi data di bawah, salin perintahnya, lalu tempel ke AI pilihan Bapak (Claude, ChatGPT, Gemini, dan lain-lain). Web ini tidak mengirim apa pun ke AI.</p>'+
-  '<div class="row"><div><label>Mata pelajaran / topik</label><input id="ai_t" placeholder="Contoh: Surat lamaran kerja"></div><div><label>Kelas / jenjang</label><input id="ai_k" value="Kelas XII SMA"></div><div><label>Jumlah soal</label><input type="number" id="ai_n" min="1" max="50" value="10"></div><div><label>Tingkat</label><select id="ai_l"><option>mudah</option><option selected>sedang</option><option>sulit (HOTS)</option></select></div></div>'+
-  '<label>Catatan tambahan (opsional)</label><input id="ai_c" placeholder="Contoh: sertakan teks bacaan pendek di setiap soal"><div class="acts"><button class="b" data-a="aiprompt">Buat perintah</button></div>'+
-  '<textarea id="ai_p" style="margin-top:10px" placeholder="Perintah akan muncul di sini" readonly></textarea><div class="acts"><button class="b g sm" data-a="aicopy">Salin perintah</button></div></div>'+
-  '<div class="card"><h2>Langkah 2. Tempel hasil dari AI (atau soal dari Word)</h2><p class="mut">Format: nomor soal, pilihan A sampai E, lalu baris Kunci. Soal pilihan ganda saja. Periksa dulu hasilnya sebelum ditambahkan.</p>'+
-  '<textarea id="ai_r" style="min-height:200px" placeholder="1. Pertanyaan ...&#10;A. ...&#10;B. ...&#10;C. ...&#10;D. ...&#10;E. ...&#10;Kunci: B"></textarea>'+
-  '<div class="row"><div><label>Bobot tiap soal</label><input type="number" id="ai_b" min="1" value="1"></div></div><div class="acts"><button class="b g" data-a="aicek">Periksa</button><button class="b" data-a="aitambah" data-id="'+uid+'">Tambahkan ke ujian</button></div><div id="ai_h" class="mut" style="margin-top:8px"></div></div>')}
+  AIQ=[];AIU=uid;
+  page('<button class="b g sm" data-a="soal" data-id="'+uid+'">&larr; Kembali</button><h1 style="margin-top:10px">Bantuan AI: generate soal</h1>'+
+  '<div class="card"><div class="row"><div><label>Mata pelajaran</label><input id="ai_m" value="'+esc((CUR&&CUR.u&&CUR.u.mapel)||'')+'"></div><div><label>Kelas</label><input id="ai_k" placeholder="Contoh: XII"></div><div><label>Jumlah soal</label><input type="number" id="ai_n" min="1" max="30" value="10"></div><div><label>Tingkat</label><select id="ai_l"><option>mudah</option><option selected>sedang</option><option>sulit (HOTS)</option></select></div></div>'+
+  '<label>Catatan tambahan (opsional)</label><input id="ai_c" placeholder="Contoh: materi surat lamaran kerja"><div class="acts"><button class="b" id="ai_go" data-a="aigen" data-id="'+uid+'">Generate soal</button></div><p id="ai_h" class="mut"></p></div>'+
+  '<div id="ai_out"></div><p class="mut"><a href="#" data-a="aiman">Generate tidak berjalan? Gunakan cara manual</a></p>'+
+  '<div id="ai_man" class="card" hidden><h2>Cara manual</h2><p class="mut">Isi data di atas, klik Buat perintah, salin ke AI pilihan Bapak/Ibu, lalu tempel hasilnya di bawah.</p><div class="acts"><button class="b g sm" data-a="aiprompt">Buat perintah</button><button class="b g sm" data-a="aicopy">Salin perintah</button></div>'+
+  '<textarea id="ai_p" style="margin-top:8px" readonly placeholder="Perintah muncul di sini"></textarea><label>Tempel hasil AI (format: 1. soal, A sampai E, Kunci: B)</label><textarea id="ai_r" style="min-height:160px"></textarea><div class="acts"><button class="b g" data-a="aicek">Periksa hasil</button></div></div>')}
 function parseSoal(t){
   const out=[];let q=null;
   const push=()=>{if(q&&q.teks&&q.o.length>=2&&q.k!=null)out.push(q);q=null};
@@ -187,21 +204,37 @@ function parseSoal(t){
     let m;
     if(m=l.match(/^(?:soal\s*)?(\d{1,3})\s*[.)]\s+(.+)/i)){push();q={teks:m[2],o:[],k:null};return}
     if(!q)return;
-    if(m=l.match(/^(?:kunci|jawaban)(?:\s+jawaban)?\s*[:=]\s*\**\(?([A-E])\)?/i)){q.k=m[1].toUpperCase().charCodeAt(0)-65;return}
-    if(m=l.match(/^\(?([A-Ea-e])\s*[.)]\s*(.+)/)){q.o[m[1].toUpperCase().charCodeAt(0)-65]=m[2].replace(/\*+/g,'').trim();return}
+    if(m=l.match(/^(?:kunci|jawaban)(?:\s+jawaban)?\s*[:=]\s*\(?([A-E])\)?/i)){q.k=m[1].toUpperCase().charCodeAt(0)-65;return}
+    if(m=l.match(/^\(?([A-Ea-e])\s*[.)]\s*(.+)/)){q.o[m[1].toUpperCase().charCodeAt(0)-65]=m[2].trim();return}
     if(!q.o.filter(Boolean).length)q.teks+='\n'+l});
-  push();return out.filter(x=>x.k>=0&&x.o[x.k]).map(x=>({teks:x.teks.replace(/\*+/g,''),o:x.o.filter(Boolean).slice(0,5),k:x.o.slice(0,x.k).filter(Boolean).length}))}
+  push();return out.filter(x=>x.k>=0&&x.o[x.k]).map(x=>({teks:x.teks,o:x.o.filter(Boolean).slice(0,5),k:x.o.slice(0,x.k).filter(Boolean).length}))}
 function aiprompt(){
-  const v=i=>$('#'+i).value.trim();if(!v('ai_t'))return msg('Isi topik dulu',1);
-  $('#ai_p').value='Buatkan '+v('ai_n')+' soal pilihan ganda untuk '+v('ai_k')+' dengan topik "'+v('ai_t')+'", tingkat kesulitan '+$('#ai_l').value+'. '+(v('ai_c')?v('ai_c')+'. ':'')+
-  'Setiap soal punya 5 pilihan (A sampai E) dan hanya satu jawaban benar. Gunakan bahasa Indonesia yang baku. Tulis PERSIS dengan format berikut tanpa tambahan teks lain, tanpa tabel, dan tanpa huruf tebal:\n\n1. Teks pertanyaan\nA. pilihan A\nB. pilihan B\nC. pilihan C\nD. pilihan D\nE. pilihan E\nKunci: C\n\n2. dan seterusnya.'}
-function aicek(){const r=parseSoal($('#ai_r').value);$('#ai_h').textContent=r.length?r.length+' soal terbaca. Contoh soal 1: '+r[0].teks.slice(0,80)+' (kunci '+'ABCDE'[r[0].k]+')':'Belum ada soal yang terbaca. Pastikan ada nomor soal, pilihan A sampai E, dan baris Kunci.'}
+  const v=i=>$('#'+i).value.trim();if(!v('ai_m'))return msg('Isi mata pelajaran dulu',1);
+  $('#ai_p').value='Buatkan '+(v('ai_n')||10)+' soal pilihan ganda mata pelajaran '+v('ai_m')+(v('ai_k')?' untuk kelas '+v('ai_k'):'')+', tingkat kesulitan '+$('#ai_l').value+'. '+(v('ai_c')?v('ai_c')+'. ':'')+
+  'Setiap soal punya 5 pilihan (A sampai E) dan hanya satu jawaban benar. Gunakan bahasa Indonesia baku. Tulis PERSIS dengan format berikut tanpa tambahan teks lain, tanpa tabel, dan tanpa huruf tebal:\n\n1. Teks pertanyaan\nA. pilihan A\nB. pilihan B\nC. pilihan C\nD. pilihan D\nE. pilihan E\nKunci: C\n\n2. dan seterusnya.'}
+function aicek(){AIQ=parseSoal($('#ai_r').value);$('#ai_h').textContent=AIQ.length?'':'Belum ada soal yang terbaca. Pastikan ada nomor soal, pilihan A sampai E, dan baris Kunci.';prev()}
+function prev(){
+  $('#ai_out').innerHTML=AIQ.length?'<div class="card"><h2>'+AIQ.length+' soal dibuat. Periksa dulu, hilangkan centang pada soal yang tidak dipakai.</h2>'+
+    AIQ.map((x,i)=>'<div style="border-top:1px solid var(--line);padding:8px 0"><label style="font-weight:400"><input type="checkbox" id="ai_s'+i+'" checked> <b>'+(i+1)+'.</b> '+esc(x.teks)+'</label>'+
+      x.o.map((o,k)=>'<div class="mut" style="margin-left:26px'+(k===x.k?';color:#0b5a54;font-weight:700':'')+'">'+'ABCDE'[k]+'. '+esc(o)+(k===x.k?' (kunci)':'')+'</div>').join('')+'</div>').join('')+
+    '<div class="row"><div><label>Bobot tiap soal</label><input type="number" id="ai_b" min="1" value="1"></div></div><div class="acts"><button class="b" data-a="aitambah" data-id="'+AIU+'">Tambahkan yang dicentang ke ujian</button></div></div>':''}
+async function aigen(uid){
+  const v=i=>$('#'+i).value.trim();
+  if(!v('ai_m'))return msg('Isi mata pelajaran dulu',1);
+  const b=$('#ai_go');b.disabled=true;$('#ai_h').textContent='Sedang membuat soal, mohon tunggu (sekitar 20 sampai 60 detik)...';
+  try{
+    const r=await api('POST','/functions/v1/generate-soal',{mapel:v('ai_m'),kelas:v('ai_k'),jumlah:+v('ai_n')||10,tingkat:$('#ai_l').value,catatan:v('ai_c')});
+    AIQ=r.soal||[];$('#ai_h').textContent=AIQ.length?'':'AI tidak mengembalikan soal. Coba lagi.';prev();
+  }catch(e){
+    $('#ai_h').textContent='';
+    msg(/not found|belum dipasang/i.test(e.message)?'Fitur Generate belum dipasang di server. Gunakan cara manual di bawah.':e.message,1);$('#ai_man').hidden=false}
+  b.disabled=false}
 async function aitambah(uid){
-  const r=parseSoal($('#ai_r').value);if(!r.length)return msg('Belum ada soal yang terbaca',1);
+  const r=AIQ.filter((x,i)=>$('#ai_s'+i)&&$('#ai_s'+i).checked);if(!r.length)return msg('Tidak ada soal yang dicentang',1);
   try{
     let u=(CUR.Q||[]).reduce((m,x)=>Math.max(m,x.urutan),0);const b=+$('#ai_b').value||1;
     const rows=await api('POST','/rest/v1/soal',r.map(x=>({ujian_id:uid,urutan:++u,tipe:'pg',teks:x.teks,opsi:x.o,bobot:b})),{Prefer:'return=representation'});
-    await api('POST','/rest/v1/kunci_jawaban',rows.map((s,i)=>({soal_id:s.id,jawaban:r[i].k+1})));
+    await api('POST','/rest/v1/kunci_jawaban',rows.map((q,i)=>({soal_id:q.id,jawaban:r[i].k+1})));
     msg(r.length+' soal ditambahkan');soal(uid)
   }catch(e){msg(e.message,1)}}
 
@@ -213,14 +246,14 @@ async function unduh(id){
     let h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(u.judul)+'</title><style>body{font-family:"Times New Roman",serif;font-size:12pt}td,th{border:1px solid #000;padding:3px 6px}table{border-collapse:collapse}</style></head><body>'+
       '<h2 style="text-align:center">NASKAH SOAL</h2><p style="text-align:center"><b>'+esc(u.judul)+'</b><br>'+esc(u.mapel||'')+'</p><table style="width:100%"><tr><td>Guru pengampu</td><td>'+esc(A.nama)+'</td><td>Token ujian</td><td>'+esc(u.token)+'</td></tr><tr><td>Jumlah soal</td><td>'+Q.length+'</td><td>Durasi total</td><td>'+u.durasi_total_menit+' menit</td></tr></table><br>';
     Q.forEach((q,i)=>{h+='<p><b>'+(i+1)+'.</b> '+esc(q.teks).replace(/\n/g,'<br>')+' <i>(bobot '+q.bobot+')</i></p>'+(q.gambar_url?'<p><img src="'+esc(q.gambar_url)+'" width="320"></p>':'');
-      if(q.tipe==='pg')(q.opsi||[]).forEach((o,k)=>{h+='<p style="margin:0 0 0 24pt">'+'ABCDE'[k]+'. '+esc(o)+'</p>'});else h+='<p style="margin:0 0 0 24pt"><i>(soal uraian)</i></p>';h+='<br>'});
+      if(q.tipe==='pg')(q.opsi||[]).forEach((o,k)=>{h+='<p style="margin:0 0 0 24pt">'+'ABCDE'[k]+'. '+esc(ot(o))+(og(o)?'<br><img src="'+esc(og(o))+'" width="160">':'')+'</p>'});else h+='<p style="margin:0 0 0 24pt"><i>(soal uraian)</i></p>';h+='<br>'});
     h+='<br style="page-break-before:always"><h3>KUNCI JAWABAN</h3><table><tr><th>No</th><th>Kunci</th><th>Bobot</th></tr>'+Q.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+(q.tipe==='pg'?kj(q):'uraian')+'</td><td>'+q.bobot+'</td></tr>').join('')+'</table><br><table style="width:100%"><tr><td style="height:70px">Guru pengampu<br><br><br>'+esc(A.nama)+'</td><td>Operator ujian<br><br><br>.........................</td></tr></table></body></html>';
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'}));a.download='soal-'+(u.mapel||'ujian').replace(/[^A-Za-z0-9]+/g,'-')+'-'+u.token+'.doc';a.click();msg('Naskah soal diunduh. Serahkan ke operator ujian.')
   }catch(e){msg(e.message,1)}}
 
 const H={
   mypw:()=>ask('Ganti sandi','Ketik password baru Anda:',async v=>{if(!v)return msg('Password tidak boleh kosong',1);try{await api('POST','/rest/v1/rpc/ganti_sandi_saya',{p_baru:v});msg('Sandi Anda sudah diganti')}catch(e){msg(e.message,1)}},'Simpan','Password baru'),
-  ai,aiprompt,aicek,aitambah:(i)=>aitambah(i),unduh:(i)=>unduh(i),
+  ai,aiprompt,aicek,aigen:(i)=>aigen(i),aitambah:(i)=>aitambah(i),unduh:(i)=>unduh(i),aiman(){$('#ai_man').hidden=false},
   aicopy(){const t=$('#ai_p');if(!t.value)return msg('Buat perintah dulu',1);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}msg('Perintah disalin')},
   out(){A=null;try{sessionStorage.removeItem('g')}catch(e){}location.reload()},
   list:vList,uform:(i)=>uform(i||null),usave:(i)=>usave(i||null),soal:(i)=>soal(i),rekap:(i)=>rekap(i),csv,
@@ -228,6 +261,7 @@ const H={
   sform:(i,q)=>sform(i,q||null),ssave:(i,q)=>ssave(i,q||null),
   sdel:(i,q)=>ask('Hapus soal?','Soal ini akan dihapus permanen.',async()=>{try{await api('DELETE','/rest/v1/soal?id=eq.'+q);soal(i)}catch(e){msg(e.message,1)}}),
   reset:(i,q)=>ask('Ulangi pengerjaan siswa?','Jawaban dan nilai siswa ini dihapus.',async()=>{try{await api('POST','/rest/v1/rpc/reset_sesi',{p_sesi:q});rekap(i)}catch(e){msg(e.message,1)}},'Ulangi'),
+  rmopg(i){OPG[+i]='';$('#qg'+i).textContent='Gambar pilihan dihapus saat disimpan'},
   rmimg(){CUR.img=null;$('#q_img').textContent='Gambar akan dihapus saat disimpan.'}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;e.preventDefault();const f=H[t.dataset.a];if(f)f(t.dataset.id,t.dataset.q)});
 $('#bl').onclick=login;$('#p').onkeydown=e=>{if(e.key==='Enter')login()};
