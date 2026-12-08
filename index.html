@@ -34,6 +34,7 @@ main{flex:1;padding:16px 14px 110px;max-width:720px;width:100%;margin:0 auto}
 #img{max-width:100%;border-radius:8px;margin-bottom:14px}
 .op{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;color:var(--ink)}
 .op i{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid #8a948f;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.op img{display:block;max-width:100%;max-height:180px;margin-top:6px;border-radius:6px}
 .op.on{border-color:var(--main);background:#e6f4f1}.op.on i{background:var(--main);border-color:var(--main);color:#fff}
 #uraian{min-height:180px;resize:vertical}
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
@@ -94,6 +95,7 @@ footer .b{flex:1;padding:12px 6px}
     <h1>Ujian selesai</h1>
     <p class="sub">Jawaban Anda sudah terkumpul. Silakan tutup aplikasi.</p>
     <div id="hasil"></div>
+    <button id="btutup" class="b full" hidden>Tutup aplikasi</button>
   </div>
 </section>
 
@@ -168,7 +170,9 @@ function render(){
     u.hidden=true;
     q.opsi.forEach((t,i)=>{
       const b=document.createElement('button');b.className='op'+(q.jawaban_pos===i?' on':'');
-      b.innerHTML='<i></i><span></span>';b.firstChild.textContent=L[i];b.lastChild.textContent=t;
+      b.innerHTML='<i></i><span></span>';b.firstChild.textContent=L[i];
+      const sp=b.lastChild,tx=typeof t==='string'?t:((t&&t.t)||''),gm=(t&&typeof t==='object'&&t.g)||'';
+      sp.textContent=tx;if(gm){const im=document.createElement('img');im.src=gm;im.alt='Gambar pilihan '+L[i];sp.appendChild(im)}
       b.onclick=()=>{q.jawaban_pos=q.jawaban_pos===i?null:i;
         [...o.children].forEach((c,k)=>c.classList.toggle('on',q.jawaban_pos===k));simpan()};
       o.appendChild(b)});
@@ -194,10 +198,11 @@ async function simpan(){
 }
 async function flush(){if(sv){clearTimeout(sv);sv=null;await simpan()}else if(dirty)await simpan()}
 function beku(){if(!cur||!cur.tunda_detik)return 0;return Math.max(0,Math.ceil(cur.tunda_detik-(cur.jatah_detik-sq)+1))}
+function sbeku(){if(!cur||!cur.selesai_menit)return 0;return Math.max(0,Math.ceil(st-cur.selesai_menit*60))}
 function tombol(){
-  if(!cur)return;const r=beku(),ak=D.findIndex(x=>x.soal_id===cur.soal_id)===D.length-1;
-  $('bnext').disabled=r>0;$('bprev').disabled=r>0;
-  $('bnext').textContent=r>0?'Tunggu '+r+' dtk':(ak?'Selesai':'Berikutnya');
+  if(!cur)return;const r=beku(),ak=D.findIndex(x=>x.soal_id===cur.soal_id)===D.length-1,rs=ak?sbeku():0;
+  $('bnext').disabled=r>0||rs>0;$('bprev').disabled=r>0;
+  $('bnext').textContent=r>0?'Tunggu '+r+' dtk':(ak?(rs>0?'Selesai '+f(rs):'Selesai'):'Berikutnya');
 }
 async function go(d){
   if(beku()>0)return toast('Tombol aktif lagi dalam '+beku()+' detik');
@@ -219,6 +224,7 @@ async function fin(){
   try{const r=await rpc('selesaikan',P());akhir(r.nilai)}catch(e){toast(e.message)}
 }
 function konfirm(){
+  if(sbeku()>0)return toast('Tombol Selesai aktif pada '+cur.selesai_menit+' menit terakhir');
   const b=D.filter(x=>!x.terjawab).length,r=D.filter(x=>x.ragu).length;
   dlg('Kumpulkan ujian?','Belum dijawab: '+b+' soal. Ragu-ragu: '+r+' soal. Setelah dikumpulkan, jawaban tidak bisa diubah.',
     [['Kembali',null,'g'],['Kumpulkan',async()=>{await flush();fin()}]]);
@@ -255,8 +261,10 @@ function pelanggaran(){
 function akhir(n){
   done=true;clearInterval(tm);drop();$('modal').hidden=true;$('sheet').hidden=true;
   $('hasil').textContent=(n!=null)?'Nilai Anda: '+n:'';show('v-akhir');
+  try{if(window.AndroidApp){window.AndroidApp.selesai();$('btutup').hidden=false}}catch(e){}
 }
 
+$('btutup').onclick=()=>{try{window.AndroidApp.keluar()}catch(e){}};
 $('bmasuk').onclick=masuk;
 $('tk').onkeydown=e=>{if(e.key==='Enter')masuk()};
 $('bprev').onclick=()=>go(-1);
