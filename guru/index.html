@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBT Guru - SMAN 1 Pronojiwo</title>
+<style>
+:root{--ink:#1d2a35;--paper:#f6f7f3;--card:#fff;--line:#d9ddd5;--main:#0f766e;--warn:#b45309;--red:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+[hidden]{display:none!important}
+header{background:var(--ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+main{max-width:900px;margin:0 auto;padding:18px 14px 60px}
+h1{font:700 22px Georgia,serif;margin:0 0 14px}h2{font:700 17px Georgia,serif;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 200px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 3px}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid #b8beb6;border-radius:7px;background:#fff;color:var(--ink)}
+input[type=checkbox],input[type=radio]{width:auto}
+textarea{min-height:90px}
+.b{font:inherit;font-weight:600;border:0;border-radius:7px;padding:9px 14px;background:var(--main);color:#fff;cursor:pointer}
+.b.g{background:#e8ebe6;color:var(--ink)}.b.d{background:var(--red)}.b.sm{padding:5px 10px;font-size:13px}.b:disabled{opacity:.5}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:#e8ebe6}
+.tag.aktif{background:#d1f0e9;color:#0b5a54}.tag.tutup{background:#f3dcdc;color:var(--red)}
+.mut{color:#5b6a73;font-size:13px}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+.sc{overflow-x:auto}
+.opt{display:flex;gap:8px;align-items:center;margin-top:6px}.opt span{font-weight:700;width:18px}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:30;max-width:90%}
+#msg.e{background:var(--red)}
+.ov{position:fixed;inset:0;background:rgba(20,30,38,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ov .card{max-width:420px;width:100%;margin:0}
+#lg{max-width:360px;margin:12vh auto;padding:0 16px}
+</style>
+</head>
+<body>
+<div id="lg"><div class="card"><h1>Masuk Guru</h1>
+<label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="none">
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+<p id="le" class="mut" style="color:var(--red)"></p><button id="bl" class="b" style="width:100%">Masuk</button></div></div>
+<div id="app" hidden></div>
+<div id="msg" hidden></div>
+<div id="md" class="ov" hidden><div class="card"><b id="mt"></b><p id="mb"></p><div class="acts" id="ma"></div></div></div>
+
+<script>
+const U='https://mlkhinrumhymhoyvedaw.supabase.co',K='sb_publishable_Mm2VCnYpWaKRf56eBwXRZw_PVFtbVTw';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let A=null,KLS=[],CUR=null;
+
+function msg(t,e){const m=$('#msg');m.textContent=t;m.className=e?'e':'';m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>m.hidden=true,3500)}
+function ask(t,b,ok,label){$('#mt').textContent=t;$('#mb').textContent=b;const a=$('#ma');a.innerHTML='';
+  const y=document.createElement('button'),n=document.createElement('button');y.className='b d';y.textContent=label||'Ya';n.className='b g';n.textContent='Batal';
+  y.onclick=()=>{$('#md').hidden=true;ok()};n.onclick=()=>$('#md').hidden=true;a.append(y,n);$('#md').hidden=false}
+async function refresh(){
+  try{const r=await fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:A.refresh})});
+    const j=await r.json();if(!r.ok)return false;A.token=j.access_token;A.refresh=j.refresh_token;keep();return true}catch(e){return false}}
+async function api(m,p,b,hd){
+  const go=()=>fetch(U+p,{method:m,headers:{apikey:K,...(A?{Authorization:'Bearer '+A.token}:{}),...(b!==undefined&&!(b instanceof Blob)?{'Content-Type':'application/json'}:{}),...hd},body:b===undefined?undefined:(b instanceof Blob?b:JSON.stringify(b))});
+  let r;try{r=await go()}catch(e){throw new Error('Tidak ada koneksi internet')}
+  if(r.status===401&&A&&await refresh())r=await go();
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error))||'Kesalahan '+r.status);
+  return j}
+const keep=()=>{try{sessionStorage.setItem('g',JSON.stringify(A))}catch(e){}};
+
+async function login(){
+  const u=$('#u').value.trim().toLowerCase(),p=$('#p').value;$('#le').textContent='';
+  if(!u||!p){$('#le').textContent='Isi username dan password.';return}
+  $('#bl').disabled=true;
+  try{
+    const r=await fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:u+'@smanpro.test',password:p})});
+    const j=await r.json();if(!r.ok)throw new Error('Username atau password salah');
+    A={token:j.access_token,refresh:j.refresh_token,uid:j.user.id};
+    const pr=await api('GET','/rest/v1/profiles?id=eq.'+A.uid+'&select=nama,role,aktif');
+    if(!pr[0]||!pr[0].aktif)throw new Error('Akun tidak aktif');
+    A.nama=pr[0].nama;A.role=pr[0].role;keep();await mulai();
+  }catch(e){A=null;$('#le').textContent=e.message}
+  $('#bl').disabled=false}
+async function mulai(){KLS=await api('GET','/rest/v1/kelas?order=nama');$('#lg').hidden=true;app.hidden=false;vList()}
+function page(h){app.innerHTML='<header><b>CBT SMAN 1 Pronojiwo - Guru</b><span>'+esc(A.nama)+' <button class="b g sm" data-a="out">Keluar</button></span></header><main>'+h+'</main>'}
+const tgl=s=>s?new Date(s).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'-';
+const loc=s=>{const d=new Date(s);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const tok=()=>Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+
+async function vList(){
+  page('<p class="mut">Memuat...</p>');
+  try{
+    const L=await api('GET','/rest/v1/ujian?select=*&order=created_at.desc');
+    page('<h1>Ujian saya</h1><button class="b" data-a="uform">+ Buat ujian baru</button><div style="margin-top:14px">'+
+      (L.length?L.map(u=>'<div class="card"><b>'+esc(u.judul)+'</b> <span class="tag '+u.status+'">'+u.status+'</span><div class="mut">'+esc(u.mapel||'')+' · Token: <b>'+esc(u.token)+'</b> · '+tgl(u.mulai)+' s.d. '+tgl(u.selesai)+'</div>'+
+        '<div class="acts"><button class="b sm" data-a="soal" data-id="'+u.id+'">Soal</button><button class="b sm g" data-a="rekap" data-id="'+u.id+'">Nilai</button><button class="b sm g" data-a="uform" data-id="'+u.id+'">Pengaturan</button><button class="b sm d" data-a="udel" data-id="'+u.id+'">Hapus</button></div></div>').join(''):'<p class="mut">Belum ada ujian.</p>')+'</div>');
+  }catch(e){msg(e.message,1)}}
+
+async function uform(id){
+  let u={judul:'',mapel:'',token:tok(),mulai:new Date().toISOString(),selesai:new Date(Date.now()+864e5).toISOString(),durasi_total_menit:90,detik_per_bobot:60,boleh_kembali:true,acak_soal:true,acak_opsi:true,maks_pelanggaran:3,tampilkan_nilai:false,status:'draf'},ks=[];
+  try{if(id){u=(await api('GET','/rest/v1/ujian?id=eq.'+id))[0];ks=(await api('GET','/rest/v1/ujian_kelas?ujian_id=eq.'+id)).map(x=>x.kelas_id)}}catch(e){return msg(e.message,1)}
+  const cb=(n,t,v)=>'<label><input type="checkbox" id="'+n+'" '+(v?'checked':'')+'> '+t+'</label>';
+  page('<h1>'+(id?'Pengaturan ujian':'Ujian baru')+'</h1><div class="card"><label>Judul</label><input id="f_judul" value="'+esc(u.judul)+'"><div class="row"><div><label>Mata pelajaran</label><input id="f_mapel" value="'+esc(u.mapel)+'"></div><div><label>Token (dibagikan ke siswa)</label><input id="f_token" value="'+esc(u.token)+'"></div></div>'+
+    '<div class="row"><div><label>Mulai</label><input type="datetime-local" id="f_mulai" value="'+loc(u.mulai)+'"></div><div><label>Selesai (batas masuk)</label><input type="datetime-local" id="f_selesai" value="'+loc(u.selesai)+'"></div></div>'+
+    '<div class="row"><div><label>Durasi total (menit)</label><input type="number" id="f_dur" min="1" value="'+u.durasi_total_menit+'"></div><div><label>Detik per bobot (jatah soal)</label><input type="number" id="f_dpb" min="1" value="'+u.detik_per_bobot+'"></div><div><label>Maks pelanggaran (0 = tanpa batas)</label><input type="number" id="f_mp" min="0" value="'+u.maks_pelanggaran+'"></div></div>'+
+    '<label>Kelas peserta</label>'+(KLS.length?KLS.map(k=>'<label style="font-weight:400"><input type="checkbox" class="kl" value="'+k.id+'" '+(ks.includes(k.id)?'checked':'')+'> '+esc(k.nama)+'</label>').join(''):'<p class="mut">Belum ada kelas. Minta admin menambahkannya.</p>')+
+    '<div class="row" style="margin-top:8px"><div>'+cb('f_bk','Boleh kembali ke soal sebelumnya',u.boleh_kembali)+cb('f_as','Acak urutan soal',u.acak_soal)+'</div><div>'+cb('f_ao','Acak urutan pilihan',u.acak_opsi)+cb('f_tn','Tampilkan nilai ke siswa',u.tampilkan_nilai)+'</div></div>'+
+    '<label>Status</label><select id="f_st"><option value="draf">Draf (siswa belum bisa masuk)</option><option value="aktif">Aktif (siswa bisa masuk)</option><option value="tutup">Tutup</option></select>'+
+    '<div class="acts"><button class="b" data-a="usave" data-id="'+(id||'')+'">Simpan</button><button class="b g" data-a="list">Batal</button></div></div>');
+  $('#f_st').value=u.status}
+async function usave(id){
+  const v=n=>$('#'+n).value,c=n=>$('#'+n).checked;
+  if(!v('f_judul').trim()||!v('f_token').trim())return msg('Judul dan token wajib diisi',1);
+  const d={judul:v('f_judul').trim(),mapel:v('f_mapel').trim()||null,token:v('f_token').trim().toUpperCase(),mulai:new Date(v('f_mulai')).toISOString(),selesai:new Date(v('f_selesai')).toISOString(),
+    durasi_total_menit:+v('f_dur'),detik_per_bobot:+v('f_dpb'),maks_pelanggaran:+v('f_mp'),boleh_kembali:c('f_bk'),acak_soal:c('f_as'),acak_opsi:c('f_ao'),tampilkan_nilai:c('f_tn'),status:v('f_st')};
+  if(!(new Date(d.selesai)>new Date(d.mulai)))return msg('Waktu selesai harus setelah mulai',1);
+  try{
+    let uid=id;
+    if(id)await api('PATCH','/rest/v1/ujian?id=eq.'+id,d);
+    else uid=(await api('POST','/rest/v1/ujian',{...d,guru_id:A.uid},{Prefer:'return=representation'}))[0].id;
+    await api('DELETE','/rest/v1/ujian_kelas?ujian_id=eq.'+uid);
+    const ks=[...document.querySelectorAll('.kl:checked')].map(x=>({ujian_id:uid,kelas_id:+x.value}));
+    if(ks.length)await api('POST','/rest/v1/ujian_kelas',ks);
+    msg('Tersimpan');id?vList():soal(uid)
+  }catch(e){msg(/duplicate|unique/i.test(e.message)?'Token sudah dipakai ujian lain, ganti token':e.message,1)}}
+
+async function soal(id){
+  page('<p class="mut">Memuat...</p>');
+  try{
+    const [u]=await api('GET','/rest/v1/ujian?id=eq.'+id),Q=await api('GET','/rest/v1/soal?ujian_id=eq.'+id+'&order=urutan&select=*,kunci_jawaban(jawaban)');
+    CUR={u,Q};const tb=Q.reduce((s,q)=>s+q.bobot,0),tw=Q.reduce((s,q)=>s+(q.durasi_detik||q.bobot*u.detik_per_bobot),0);
+    page('<button class="b g sm" data-a="list">&larr; Daftar ujian</button><h1 style="margin-top:10px">'+esc(u.judul)+'</h1><p class="mut">'+Q.length+' soal · total bobot '+tb+' · total jatah waktu soal '+Math.round(tw/60)+' menit (durasi ujian '+u.durasi_total_menit+' menit)</p>'+
+      '<button class="b" data-a="sform" data-id="'+id+'">+ Tambah soal</button><div style="margin-top:12px">'+
+      Q.map(q=>'<div class="card"><span class="tag">No '+q.urutan+'</span> <span class="tag">'+(q.tipe==='pg'?'Pilihan ganda':'Uraian')+'</span> <span class="tag">bobot '+q.bobot+'</span> <span class="tag">'+(q.durasi_detik||q.bobot*u.detik_per_bobot)+' dtk'+(q.durasi_detik?' (manual)':'')+'</span><p>'+esc(q.teks.slice(0,160))+'</p>'+
+        '<div class="acts"><button class="b sm g" data-a="sform" data-id="'+id+'" data-q="'+q.id+'">Ubah</button><button class="b sm d" data-a="sdel" data-id="'+id+'" data-q="'+q.id+'">Hapus</button></div></div>').join('')+'</div>')
+  }catch(e){msg(e.message,1)}}
+
+function sform(uid,qid){
+  const q=qid?CUR.Q.find(x=>x.id===qid):{tipe:'pg',teks:'',opsi:['','','',''],bobot:1,durasi_detik:null,urutan:(CUR.Q.reduce((m,x)=>Math.max(m,x.urutan),0)+1),gambar_url:null};
+  const kj=q.kunci_jawaban?(Array.isArray(q.kunci_jawaban)?q.kunci_jawaban[0]:q.kunci_jawaban):null,kc=kj?kj.jawaban-1:0,op=(q.opsi||[]).concat(['','','','','']).slice(0,5);
+  page('<button class="b g sm" data-a="soal" data-id="'+uid+'">&larr; Kembali</button><h1 style="margin-top:10px">'+(qid?'Ubah soal':'Soal baru')+'</h1><div class="card"><div class="row"><div><label>Jenis</label><select id="q_tipe"><option value="pg">Pilihan ganda</option><option value="uraian">Uraian</option></select></div><div><label>Nomor urut</label><input type="number" id="q_urut" min="1" value="'+q.urutan+'"></div><div><label>Bobot</label><input type="number" id="q_bobot" min="1" value="'+q.bobot+'"></div><div><label>Jatah waktu manual (detik)</label><input type="number" id="q_dur" min="1" placeholder="otomatis" value="'+(q.durasi_detik||'')+'"></div></div>'+
+    '<label>Teks soal</label><textarea id="q_teks">'+esc(q.teks)+'</textarea><label>Gambar (opsional)</label><input type="file" id="q_file" accept="image/*"><div id="q_img" class="mut">'+(q.gambar_url?'Gambar sudah ada. <a href="#" data-a="rmimg">Hapus gambar</a>':'')+'</div>'+
+    '<div id="q_pg"><label>Pilihan jawaban (pilih bulatan untuk kunci)</label>'+op.map((t,i)=>'<div class="opt"><span>'+'ABCDE'[i]+'</span><input type="radio" name="kc" value="'+i+'" '+(i===kc?'checked':'')+'><input class="qo" value="'+esc(t)+'"></div>').join('')+'</div>'+
+    '<div class="acts"><button class="b" data-a="ssave" data-id="'+uid+'" data-q="'+(qid||'')+'">Simpan soal</button></div></div>');
+  $('#q_tipe').value=q.tipe;$('#q_tipe').onchange=()=>$('#q_pg').hidden=$('#q_tipe').value!=='pg';$('#q_pg').hidden=q.tipe!=='pg';CUR.img=q.gambar_url}
+async function ssave(uid,qid){
+  const tipe=$('#q_tipe').value,teks=$('#q_teks').value.trim();if(!teks)return msg('Teks soal wajib diisi',1);
+  let opsi=null,kunci=null;
+  if(tipe==='pg'){
+    const f=[...document.querySelectorAll('.qo')].map((x,i)=>[x.value.trim(),i]).filter(x=>x[0]);
+    if(f.length<2)return msg('Isi minimal 2 pilihan jawaban',1);
+    const sel=+(document.querySelector('input[name=kc]:checked')||{value:-1}).value,ix=f.findIndex(x=>x[1]===sel);
+    if(ix<0)return msg('Pilih kunci jawaban pada pilihan yang terisi',1);
+    opsi=f.map(x=>x[0]);kunci=ix+1}
+  try{
+    let gb=CUR.img||null;const fl=$('#q_file').files[0];
+    if(fl){const nm=crypto.randomUUID()+'.'+(fl.name.split('.').pop()||'jpg').toLowerCase();
+      await api('POST','/storage/v1/object/gambar-soal/'+nm,fl,{'Content-Type':fl.type||'image/jpeg'});gb=U+'/storage/v1/object/public/gambar-soal/'+nm}
+    const d={ujian_id:uid,urutan:+$('#q_urut').value||1,tipe,teks,gambar_url:gb,opsi,bobot:+$('#q_bobot').value||1,durasi_detik:+$('#q_dur').value||null};
+    let id=qid;
+    if(qid)await api('PATCH','/rest/v1/soal?id=eq.'+qid,d);else id=(await api('POST','/rest/v1/soal',d,{Prefer:'return=representation'}))[0].id;
+    if(kunci)await api('POST','/rest/v1/kunci_jawaban',{soal_id:id,jawaban:kunci},{Prefer:'resolution=merge-duplicates'});
+    else await api('DELETE','/rest/v1/kunci_jawaban?soal_id=eq.'+id);
+    msg('Soal tersimpan');soal(uid)
+  }catch(e){msg(e.message,1)}}
+
+async function rekap(id){
+  try{
+    const [u]=await api('GET','/rest/v1/ujian?id=eq.'+id),R=await api('GET','/rest/v1/rekap_nilai?ujian_id=eq.'+id+'&order=nama');CUR={u,R};
+    page('<button class="b g sm" data-a="list">&larr; Daftar ujian</button><h1 style="margin-top:10px">Nilai: '+esc(u.judul)+'</h1><button class="b sm" data-a="csv">Unduh CSV</button> <button class="b sm g" data-a="rekap" data-id="'+id+'">Muat ulang</button><div class="card sc" style="margin-top:12px"><table><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Nilai</th><th>Pelanggaran</th><th></th></tr>'+
+      (R.length?R.map(r=>'<tr><td>'+esc(r.nis)+'</td><td>'+esc(r.nama)+'</td><td>'+esc(r.kelas)+'</td><td>'+esc(r.status)+'</td><td>'+(r.nilai==null?'-':r.nilai)+'</td><td>'+r.pelanggaran+'</td><td><button class="b sm d" data-a="reset" data-id="'+id+'" data-q="'+r.sesi_id+'">Ulangi</button></td></tr>').join(''):'<tr><td colspan="7" class="mut">Belum ada siswa yang mengerjakan.</td></tr>')+'</table></div><p class="mut">Tombol Ulangi menghapus pengerjaan siswa itu agar bisa mengerjakan dari awal.</p>')
+  }catch(e){msg(e.message,1)}}
+function csv(){
+  const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"',rows=[['NIS','Nama','Kelas','Status','Nilai','Pelanggaran']].concat(CUR.R.map(r=>[r.nis,r.nama,r.kelas,r.status,r.nilai,r.pelanggaran]));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='nilai-'+CUR.u.token+'.csv';a.click()}
+
+const H={
+  out(){A=null;try{sessionStorage.removeItem('g')}catch(e){}location.reload()},
+  list:vList,uform:(i)=>uform(i||null),usave:(i)=>usave(i||null),soal:(i)=>soal(i),rekap:(i)=>rekap(i),csv,
+  udel:i=>ask('Hapus ujian?','Semua soal dan hasil siswa pada ujian ini ikut terhapus.',async()=>{try{await api('DELETE','/rest/v1/ujian?id=eq.'+i);msg('Ujian dihapus');vList()}catch(e){msg(e.message,1)}}),
+  sform:(i,q)=>sform(i,q||null),ssave:(i,q)=>ssave(i,q||null),
+  sdel:(i,q)=>ask('Hapus soal?','Soal ini akan dihapus permanen.',async()=>{try{await api('DELETE','/rest/v1/soal?id=eq.'+q);soal(i)}catch(e){msg(e.message,1)}}),
+  reset:(i,q)=>ask('Ulangi pengerjaan siswa?','Jawaban dan nilai siswa ini dihapus.',async()=>{try{await api('POST','/rest/v1/rpc/reset_sesi',{p_sesi:q});rekap(i)}catch(e){msg(e.message,1)}},'Ulangi'),
+  rmimg(){CUR.img=null;$('#q_img').textContent='Gambar akan dihapus saat disimpan.'}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;e.preventDefault();const f=H[t.dataset.a];if(f)f(t.dataset.id,t.dataset.q)});
+$('#bl').onclick=login;$('#p').onkeydown=e=>{if(e.key==='Enter')login()};
+(async()=>{let s=null;try{s=JSON.parse(sessionStorage.getItem('g'))}catch(e){}
+  if(s&&s.token){A=s;try{await mulai()}catch(e){A=null}}})();
+</script>
+</body>
+</html>
