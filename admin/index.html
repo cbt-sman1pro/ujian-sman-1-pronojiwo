@@ -2,278 +2,147 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Ujian Online SMAN 1 Pronojiwo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBT Admin - SMAN 1 Pronojiwo</title>
 <style>
-:root{--ink:#1d2a35;--paper:#f6f7f3;--card:#fff;--line:#d9ddd5;--main:#0f766e;--mainx:#0b5a54;--warn:#b45309;--lock:#9aa3a0;--red:#b91c1c}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper);-webkit-user-select:none;user-select:none}
-textarea,input{-webkit-user-select:text;user-select:text}
+:root{--ink:#1d2a35;--paper:#f6f7f3;--card:#fff;--line:#d9ddd5;--main:#0f766e;--warn:#b45309;--red:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper)}
 [hidden]{display:none!important}
-.v{min-height:100%;display:flex;flex-direction:column}
-#v-login,#v-akhir{justify-content:center;align-items:center;padding:20px}
-.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}
-h1{font:700 22px/1.25 Georgia,serif;margin:0 0 4px}
-.sub{color:#5b6a73;margin:0 0 18px;font-size:14px}
-label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-input,textarea{width:100%;font:inherit;padding:12px;border:1px solid #b8beb6;border-radius:8px;background:#fff;color:var(--ink)}
-input:focus,textarea:focus,button:focus-visible{outline:3px solid #5eead4;outline-offset:1px}
-.b{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 16px;background:var(--main);color:#fff;cursor:pointer}
-.b:active{background:var(--mainx)}.b:disabled{opacity:.5}
-.b.g{background:#e8ebe6;color:var(--ink)}
-.full{width:100%;margin-top:18px}
-#err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
-header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-#hj{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tm{font-size:13px;text-align:right;white-space:nowrap}.tm b{font:700 17px ui-monospace,Consolas,monospace}
-.red{color:#fca5a5}
-main{flex:1;padding:16px 14px 110px;max-width:720px;width:100%;margin:0 auto}
-#info{font-size:13px;color:#5b6a73;margin-bottom:8px}
-#teks{font:19px/1.55 Georgia,serif;white-space:pre-wrap;margin-bottom:14px}
-#img{max-width:100%;border-radius:8px;margin-bottom:14px}
-.op{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;color:var(--ink)}
-.op i{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid #8a948f;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
-.op.on{border-color:var(--main);background:#e6f4f1}.op.on i{background:var(--main);border-color:var(--main);color:#fff}
-#uraian{min-height:180px;resize:vertical}
-footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
-footer .b{flex:1;padding:12px 6px}
-#bragu.on{background:var(--warn);color:#fff}
-#bgrid{flex:0 0 auto}
-.ov{position:fixed;inset:0;background:rgba(20,30,38,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.sh{background:var(--card);width:100%;max-width:520px;border-radius:14px 14px 0 0;padding:18px;max-height:80vh;overflow:auto}
-.sh h2{font:700 18px Georgia,serif;margin:0 0 6px}.sh p{margin:0 0 14px}
-.act{display:flex;gap:8px;margin-top:6px}.act .b{flex:1}
-.gr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.gr button{font:inherit;font-weight:700;height:46px;border-radius:8px;border:1.5px solid #8a948f;background:#fff;color:var(--ink)}
-.gr .j{background:var(--main);border-color:var(--main);color:#fff}
-.gr .r{background:var(--warn);border-color:var(--warn);color:#fff}
-.gr .k{background:#e3e6e2;border-color:#e3e6e2;color:var(--lock);text-decoration:line-through}
-.gr .c{outline:3px solid var(--ink);outline-offset:1px}
-.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#5b6a73;margin-top:12px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:30;max-width:90%}
-#hasil{font:700 28px Georgia,serif;margin:12px 0 0}
+header{background:var(--ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+main{max-width:960px;margin:0 auto;padding:16px 14px 60px}
+h1{font:700 22px Georgia,serif;margin:0 0 12px}h2{font:700 17px Georgia,serif;margin:0 0 8px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs .b{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 3px}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid #b8beb6;border-radius:7px;background:#fff;color:var(--ink)}
+textarea{min-height:130px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.b{font:inherit;font-weight:600;border:0;border-radius:7px;padding:9px 14px;background:var(--main);color:#fff;cursor:pointer}
+.b.g{background:#e8ebe6;color:var(--ink)}.b.d{background:var(--red)}.b.sm{padding:4px 9px;font-size:13px}.b:disabled{opacity:.5}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:#e8ebe6}
+.tag.ok{background:#d1f0e9;color:#0b5a54}.tag.no{background:#f3dcdc;color:var(--red)}
+.mut{color:#5b6a73;font-size:13px}.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:30;max-width:90%}
+#msg.e{background:var(--red)}
+.ov{position:fixed;inset:0;background:rgba(20,30,38,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ov .card{max-width:420px;width:100%;margin:0}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#lg{max-width:360px;margin:12vh auto;padding:0 16px}
 </style>
 </head>
 <body>
-<section id="v-login" class="v">
-  <div class="box">
-    <h1>Ujian Online</h1>
-    <p class="sub">SMA Negeri 1 Pronojiwo</p>
-    <label for="nis">Nomor peserta ujian</label>
-    <input id="nis" autocomplete="off" autocapitalize="characters">
-    <label for="tk">Token ujian</label>
-    <input id="tk" autocomplete="off" autocapitalize="characters">
-    <button id="bmasuk" class="b full">Mulai ujian</button>
-    <div id="err"></div>
-  </div>
-</section>
-
-<section id="v-ujian" class="v" hidden>
-  <header>
-    <div id="hj"></div>
-    <div class="tm">Soal <b id="tqv">--:--</b> &nbsp; Total <b id="ttv">--:--</b></div>
-  </header>
-  <main>
-    <div id="info"></div>
-    <div id="teks"></div>
-    <img id="img" alt="Gambar soal" hidden>
-    <div id="opsi"></div>
-    <textarea id="uraian" placeholder="Tulis jawaban di sini" hidden></textarea>
-  </main>
-  <footer>
-    <button id="bprev" class="b g">Sebelumnya</button>
-    <button id="bragu" class="b g">Ragu-ragu</button>
-    <button id="bnext" class="b">Berikutnya</button>
-    <button id="bgrid" class="b g" aria-label="Daftar soal">Daftar</button>
-  </footer>
-</section>
-
-<section id="v-akhir" class="v" hidden>
-  <div class="box">
-    <h1>Ujian selesai</h1>
-    <p class="sub">Jawaban Anda sudah terkumpul. Silakan tutup aplikasi.</p>
-    <div id="hasil"></div>
-  </div>
-</section>
-
-<div id="modal" class="ov" hidden><div class="sh"><h2 id="mt"></h2><p id="mb"></p><div id="ma" class="act"></div></div></div>
-<div id="sheet" class="ov" hidden><div class="sh"><h2>Daftar soal</h2><div id="gr" class="gr"></div>
-  <div class="lg"><span>Hijau: dijawab</span><span>Oranye: ragu-ragu</span><span>Putih: belum dijawab</span><span>Abu-abu: waktu habis</span></div>
-  <div class="act"><button id="gtutup" class="b g">Tutup</button></div></div></div>
-<div id="toast" hidden></div>
+<div id="lg"><div class="card"><h1>Masuk Admin</h1>
+<label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="none">
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+<p id="le" class="mut" style="color:var(--red)"></p><button id="bl" class="b" style="width:100%">Masuk</button></div></div>
+<div id="app" hidden></div><div id="msg" hidden></div>
+<div id="md" class="ov" hidden><div class="card"><b id="mt"></b><p id="mb"></p><div class="acts" id="ma"></div></div></div>
 
 <script>
-const API='https://mlkhinrumhymhoyvedaw.supabase.co/rest/v1/rpc/';
-const KEY='sb_publishable_Mm2VCnYpWaKRf56eBwXRZw_PVFtbVTw';
-const $=i=>document.getElementById(i), L='ABCDE';
-let S=null,D=[],BK=true,cur=null,sq=0,st=0,last=0,done=false,dirty=false,syncing=false,tm=null,sv=null,away=false;
+const U='https://mlkhinrumhymhoyvedaw.supabase.co',K='sb_publishable_Mm2VCnYpWaKRf56eBwXRZw_PVFtbVTw';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let A=null,KLS=[],TAB='akun',FK='';
+const ROLE={admin:'Admin utama',admin_pembantu:'Admin pembantu',guru:'Guru'};
 
-const f=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-const show=v=>['v-login','v-ujian','v-akhir'].forEach(x=>$(x).hidden=x!==v);
-function toast(t,ms){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,ms||3500)}
-function dlg(t,b,btns){$('mt').textContent=t;$('mb').textContent=b;const a=$('ma');a.innerHTML='';
-  btns.forEach(([l,fn,c])=>{const e=document.createElement('button');e.textContent=l;e.className='b '+(c||'');
-    e.onclick=()=>{$('modal').hidden=true;if(fn)fn()};a.appendChild(e)});$('modal').hidden=false}
-const keep=()=>{try{localStorage.setItem('cbt',JSON.stringify(S))}catch(e){}};
-const drop=()=>{try{localStorage.removeItem('cbt')}catch(e){}};
-const P=()=>({p_sesi:S.sid,p_rahasia:S.rh});
+function msg(t,e){const m=$('#msg');m.textContent=t;m.className=e?'e':'';m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>m.hidden=true,4000)}
+function ask(t,b,ok,label,inp){$('#mt').textContent=t;$('#mb').innerHTML=esc(b)+(inp?'<input id="mi" type="text" style="margin-top:8px" placeholder="'+esc(inp)+'">':'');
+  const a=$('#ma');a.innerHTML='';const y=document.createElement('button'),n=document.createElement('button');
+  y.className='b'+(inp?'':' d');y.textContent=label||'Ya';n.className='b g';n.textContent='Batal';
+  y.onclick=()=>{const v=inp?$('#mi').value:null;$('#md').hidden=true;ok(v)};n.onclick=()=>$('#md').hidden=true;a.append(y,n);$('#md').hidden=false}
+const keep=()=>{try{sessionStorage.setItem('adm',JSON.stringify(A))}catch(e){}};
+async function refresh(){
+  try{const r=await fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:A.refresh})});
+    const j=await r.json();if(!r.ok)return false;A.token=j.access_token;A.refresh=j.refresh_token;keep();return true}catch(e){return false}}
+async function api(m,p,b,hd){
+  const go=()=>fetch(U+p,{method:m,headers:{apikey:K,...(A?{Authorization:'Bearer '+A.token}:{}),...(b!==undefined?{'Content-Type':'application/json'}:{}),...hd},body:b===undefined?undefined:JSON.stringify(b)});
+  let r;try{r=await go()}catch(e){throw new Error('Tidak ada koneksi internet')}
+  if(r.status===401&&A&&await refresh())r=await go();
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error))||'Kesalahan '+r.status);
+  return j}
 
-async function rpc(fn,a){
-  let r;
-  try{r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a)})}
-  catch(e){throw new Error('Tidak ada koneksi internet')}
-  const j=await r.json().catch(()=>null);
-  if(!r.ok)throw new Error((j&&j.message)||'Terjadi kesalahan, coba lagi');
-  return j;
-}
-
-async function masuk(){
-  const n=$('nis').value.trim(),t=$('tk').value.trim();$('err').textContent='';
-  if(!n||!t){$('err').textContent='Isi nomor peserta dan token ujian.';return}
-  $('bmasuk').disabled=true;
-  try{const r=await rpc('siswa_masuk',{p_no_peserta:n,p_token:t});
-    S={sid:r.sesi_id,rh:r.rahasia,nama:r.nama,judul:r.judul};keep();await mulai()}
-  catch(e){$('err').textContent=e.message}
-  $('bmasuk').disabled=false;
-}
-async function status(){
-  const s=await rpc('ambil_status',P());D=s.daftar||[];BK=s.boleh_kembali;st=s.sisa_total_detik;last=Date.now();return s}
-async function mulai(){
-  const s=await status();
-  if(s.status==='selesai')return akhir(s.nilai);
-  $('hj').textContent=S.judul+' - '+S.nama;show('v-ujian');startTick();
-  const a=D.find(x=>x.soal_id===s.soal_aktif&&!x.terkunci)||D.find(x=>!x.terkunci);
-  if(!a)return fin();
-  await buka(a.soal_id);
-}
-async function buka(id){
+async function login(){
+  const u=$('#u').value.trim().toLowerCase(),p=$('#p').value;$('#le').textContent='';
+  if(!u||!p){$('#le').textContent='Isi username dan password.';return}
+  $('#bl').disabled=true;
   try{
-    await flush();
-    const q=await rpc('buka_soal',{...P(),p_soal:id});
-    if(q.selesai)return akhir();
-    cur=q;sq=q.sisa_detik;st=q.sisa_total_detik;last=Date.now();BK=q.boleh_kembali;render();
-  }catch(e){
-    toast(e.message);
-    if(/habis|kembali/i.test(e.message)&&!syncing){syncing=true;try{await auto()}catch(_){}syncing=false}
-  }
-}
-function render(){
-  const q=cur;
-  $('info').textContent='Soal '+q.no+' dari '+q.total+', bobot '+q.bobot;
-  $('teks').textContent=q.teks;
-  const im=$('img');if(q.gambar_url){im.src=q.gambar_url;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}
-  const o=$('opsi'),u=$('uraian');o.innerHTML='';
-  if(q.tipe==='pg'){
-    u.hidden=true;
-    q.opsi.forEach((t,i)=>{
-      const b=document.createElement('button');b.className='op'+(q.jawaban_pos===i?' on':'');
-      b.innerHTML='<i></i><span></span>';b.firstChild.textContent=L[i];b.lastChild.textContent=t;
-      b.onclick=()=>{q.jawaban_pos=q.jawaban_pos===i?null:i;
-        [...o.children].forEach((c,k)=>c.classList.toggle('on',q.jawaban_pos===k));simpan()};
-      o.appendChild(b)});
-  }else{u.hidden=false;u.value=q.jawaban_teks||''}
-  $('bprev').hidden=!BK;
-  tombol();
-  $('bragu').classList.toggle('on',!!q.ragu);
-  window.scrollTo(0,0);
-}
-async function simpan(){
-  const q=cur;if(!q)return;
+    const r=await fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:u+'@smanpro.test',password:p})});
+    const j=await r.json();if(!r.ok)throw new Error('Username atau password salah');
+    A={token:j.access_token,refresh:j.refresh_token,uid:j.user.id};
+    const pr=await api('GET','/rest/v1/profiles?id=eq.'+A.uid+'&select=nama,role,aktif');
+    if(!pr[0]||!pr[0].aktif)throw new Error('Akun tidak aktif');
+    if(pr[0].role==='guru')throw new Error('Akun ini bukan admin. Gunakan halaman guru.');
+    A.nama=pr[0].nama;A.role=pr[0].role;keep();await mulai();
+  }catch(e){A=null;$('#le').textContent=e.message}
+  $('#bl').disabled=false}
+async function mulai(){$('#lg').hidden=true;app.hidden=false;await tab(TAB)}
+function page(h){app.innerHTML='<header><b>CBT SMAN 1 Pronojiwo - Admin</b><span>'+esc(A.nama)+' ('+ROLE[A.role]+') <button class="b g sm" data-a="out">Keluar</button></span></header><main><div class="tabs">'+
+  [['akun','Akun guru'],['kelas','Kelas'],['siswa','Siswa']].map(t=>'<button class="b'+(TAB===t[0]?'':' g')+'" data-a="tab" data-id="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+h+'</main>'}
+async function tab(t){
+  TAB=t;page('<p class="mut">Memuat...</p>');
+  try{KLS=await api('GET','/rest/v1/kelas?order=nama');await({akun:vAkun,kelas:vKelas,siswa:vSiswa}[t])()}catch(e){msg(e.message,1)}}
+
+/* ---------- AKUN ---------- */
+async function vAkun(){
+  const P=await api('GET','/rest/v1/profiles?order=role,nama'),n=r=>P.filter(x=>x.role===r&&x.aktif).length;
+  const can=p=>A.role==='admin'?true:p.role==='guru';
+  page('<div class="card"><h2>Tambah akun</h2><p class="mut">Admin pembantu: '+n('admin_pembantu')+' dari 5 · Guru: '+n('guru')+' dari 30 (akun aktif)</p><div class="row"><div><label>Username</label><input id="a_u" autocapitalize="none"></div><div><label>Nama lengkap</label><input id="a_n"></div><div><label>Password awal</label><input id="a_p" type="text"></div><div><label>Peran</label><select id="a_r"><option value="guru">Guru</option>'+(A.role==='admin'?'<option value="admin_pembantu">Admin pembantu</option>':'')+'</select></div></div><div class="acts"><button class="b" data-a="akunadd">Tambah akun</button></div></div>'+
+    '<div class="card sc"><table><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Status</th><th></th></tr>'+
+    P.map(p=>'<tr><td>'+esc(p.username)+'</td><td>'+esc(p.nama)+'</td><td>'+ROLE[p.role]+'</td><td><span class="tag '+(p.aktif?'ok':'no')+'">'+(p.aktif?'aktif':'nonaktif')+'</span></td><td>'+
+      (can(p)&&(p.role!=='admin'||p.id===A.uid)?'<button class="b sm g" data-a="akunpw" data-id="'+p.id+'" data-q="'+esc(p.username)+'">Reset password</button> ':'')+
+      (can(p)&&p.role!=='admin'?'<button class="b sm '+(p.aktif?'d':'')+'" data-a="akuntg" data-id="'+p.id+'" data-q="'+(p.aktif?0:1)+'">'+(p.aktif?'Nonaktifkan':'Aktifkan')+'</button>':'')+'</td></tr>').join('')+'</table></div>')}
+async function akunadd(){
+  const u=$('#a_u').value.trim().toLowerCase(),nm=$('#a_n').value.trim(),pw=$('#a_p').value,r=$('#a_r').value;
+  if(!u||!nm||!pw)return msg('Lengkapi username, nama, dan password',1);
+  try{await api('POST','/rest/v1/rpc/buat_akun',{p_username:u,p_password:pw,p_nama:nm,p_role:r});msg('Akun '+u+' dibuat');vAkun()}catch(e){msg(e.message,1)}}
+
+/* ---------- KELAS ---------- */
+async function vKelas(){
+  const S=await api('GET','/rest/v1/siswa?select=kelas_id&limit=5000'),c={};S.forEach(s=>c[s.kelas_id]=(c[s.kelas_id]||0)+1);
+  page('<div class="card"><h2>Tambah kelas</h2><div class="row"><div><input id="k_n" placeholder="Contoh: XII-5"></div><div><button class="b" data-a="kadd">Tambah</button></div></div></div><div class="card sc"><table><tr><th>Kelas</th><th>Jumlah siswa</th><th></th></tr>'+
+    (KLS.map(k=>'<tr><td>'+esc(k.nama)+'</td><td>'+(c[k.id]||0)+'</td><td><button class="b sm d" data-a="kdel" data-id="'+k.id+'" data-q="'+esc(k.nama)+'">Hapus</button></td></tr>').join('')||'<tr><td colspan="3" class="mut">Belum ada kelas.</td></tr>')+'</table></div>')}
+async function kadd(){const n=$('#k_n').value.trim();if(!n)return;try{await api('POST','/rest/v1/kelas',{nama:n});vKelas2()}catch(e){msg(/duplicate|unique/i.test(e.message)?'Kelas sudah ada':e.message,1)}}
+const vKelas2=()=>tab('kelas');
+
+/* ---------- SISWA ---------- */
+async function vSiswa(){
+  const S=await api('GET','/rest/v1/siswa?select=*,kelas(nama)&order=nama&limit=1000'+(FK?'&kelas_id=eq.'+FK:''));
+  page('<div class="card"><h2>Impor siswa dari Excel</h2><p class="mut">Salin kolom dari Excel dengan urutan NIS, Nama, Kelas, Nomor Peserta lalu tempel di bawah, satu siswa per baris. Kolom Nomor Peserta harus terisi untuk semua baris, atau dikosongkan untuk semua. Kelas yang belum ada dibuat otomatis. NIS yang sudah ada akan diperbarui.</p><textarea id="s_imp" placeholder="1001&#9;Budi Santoso&#9;XII-5&#9;2026-0001"></textarea><div class="acts"><button class="b" data-a="simp">Impor</button></div></div>'+
+    '<div class="card"><h2>Tambah satu siswa</h2><div class="row"><div><input id="s_nis" placeholder="NIS"></div><div><input id="s_no" placeholder="Nomor peserta"></div><div><input id="s_nm" placeholder="Nama"></div><div><select id="s_k">'+KLS.map(k=>'<option value="'+k.id+'">'+esc(k.nama)+'</option>').join('')+'</select></div><div><button class="b" data-a="sadd">Tambah</button></div></div></div>'+
+    '<div class="card"><div class="row"><div><label>Tampilkan kelas</label><select id="s_f"><option value="">Semua kelas</option>'+KLS.map(k=>'<option value="'+k.id+'"'+(String(k.id)===FK?' selected':'')+'>'+esc(k.nama)+'</option>').join('')+'</select></div></div><div class="sc"><table><tr><th>No. peserta</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th></th></tr>'+
+    (S.map(s=>'<tr><td>'+esc(s.no_peserta)+'</td><td>'+esc(s.nis)+'</td><td>'+esc(s.nama)+'</td><td>'+esc(s.kelas&&s.kelas.nama)+'</td><td><span class="tag '+(s.aktif?'ok':'no')+'">'+(s.aktif?'aktif':'nonaktif')+'</span></td><td><button class="b sm g" data-a="stg" data-id="'+s.id+'" data-q="'+(s.aktif?0:1)+'">'+(s.aktif?'Nonaktifkan':'Aktifkan')+'</button> <button class="b sm d" data-a="sdel" data-id="'+s.id+'" data-q="'+esc(s.nama)+'">Hapus</button></td></tr>').join('')||'<tr><td colspan="6" class="mut">Belum ada siswa.</td></tr>')+'</table></div><p class="mut">'+S.length+' siswa ditampilkan (maksimal 1000, pilih kelas untuk menyaring).</p></div>');
+  $('#s_f').onchange=e=>{FK=e.target.value;tab('siswa')}}
+async function sadd(){
+  const nis=$('#s_nis').value.trim(),no=$('#s_no').value.trim(),nm=$('#s_nm').value.trim(),k=+$('#s_k').value;
+  if(!nis||!no||!nm||!k)return msg('Lengkapi NIS, nomor peserta, nama, dan kelas',1);
+  try{await api('POST','/rest/v1/siswa',{nis,no_peserta:no,nama:nm,kelas_id:k});msg('Siswa ditambahkan');tab('siswa')}catch(e){msg(/duplicate|unique/i.test(e.message)?'NIS atau nomor peserta sudah terdaftar':e.message,1)}}
+async function simp(){
+  const rows=$('#s_imp').value.split(/\r?\n/).map(l=>l.split(/\t|;|,/).map(x=>x.trim())).filter(r=>r.length>=3&&r[0]&&r[1]&&r[2]&&r[0].toLowerCase()!=='nis');
+  if(!rows.length)return msg('Tidak ada baris yang bisa dibaca. Pastikan kolom: NIS, Nama, Kelas, Nomor Peserta.',1);
+  const adaNo=rows.filter(r=>r[3]).length;
+  if(adaNo&&adaNo<rows.length)return msg('Nomor peserta harus terisi untuk semua baris, atau kosong untuk semua.',1);
   try{
-    await rpc('simpan_jawaban',{...P(),p_soal:q.soal_id,p_pos:q.tipe==='pg'?(q.jawaban_pos==null?null:q.jawaban_pos):null,
-      p_teks:q.tipe==='uraian'?(q.jawaban_teks||''):null,p_ragu:!!q.ragu});
-    dirty=false;
-    const it=D.find(x=>x.soal_id===q.soal_id);
-    if(it){it.terjawab=q.tipe==='pg'?q.jawaban_pos!=null:!!(q.jawaban_teks||'').trim();it.ragu=!!q.ragu}
-  }catch(e){
-    dirty=true;
-    if(/habis|berakhir|valid/i.test(e.message)){dirty=false;toast(e.message);if(!syncing){syncing=true;try{await auto()}catch(_){}syncing=false}}
-    else toast('Jawaban belum tersimpan. Mencoba lagi...');
-  }
-}
-async function flush(){if(sv){clearTimeout(sv);sv=null;await simpan()}else if(dirty)await simpan()}
-function beku(){if(!cur||!cur.tunda_detik)return 0;return Math.max(0,Math.ceil(cur.tunda_detik-(cur.jatah_detik-sq)+1))}
-function tombol(){
-  if(!cur)return;const r=beku(),ak=D.findIndex(x=>x.soal_id===cur.soal_id)===D.length-1;
-  $('bnext').disabled=r>0;$('bprev').disabled=r>0;
-  $('bnext').textContent=r>0?'Tunggu '+r+' dtk':(ak?'Selesai':'Berikutnya');
-}
-async function go(d){
-  if(beku()>0)return toast('Tombol aktif lagi dalam '+beku()+' detik');
-  await flush();
-  let i=D.findIndex(x=>x.soal_id===cur.soal_id)+d;
-  while(i>=0&&i<D.length){if(!D[i].terkunci)return buka(D[i].soal_id);i+=d}
-  if(d>0)konfirm();else toast('Tidak ada soal sebelumnya yang masih terbuka');
-}
-async function auto(){
-  const s=await status();
-  if(s.status==='selesai')return akhir(s.nilai);
-  const c=D.find(x=>x.soal_id===(cur&&cur.soal_id));
-  if(c&&!c.terkunci&&c.sisa_detik>0){sq=c.sisa_detik;last=Date.now();return}
-  const i=D.indexOf(c);
-  const n=D.slice(i+1).find(x=>!x.terkunci)||D.find(x=>!x.terkunci&&x!==c);
-  if(n)await buka(n.soal_id);else await fin();
-}
-async function fin(){
-  try{const r=await rpc('selesaikan',P());akhir(r.nilai)}catch(e){toast(e.message)}
-}
-function konfirm(){
-  const b=D.filter(x=>!x.terjawab).length,r=D.filter(x=>x.ragu).length;
-  dlg('Kumpulkan ujian?','Belum dijawab: '+b+' soal. Ragu-ragu: '+r+' soal. Setelah dikumpulkan, jawaban tidak bisa diubah.',
-    [['Kembali',null,'g'],['Kumpulkan',async()=>{await flush();fin()}]]);
-}
-function daftar(){
-  const g=$('gr');g.innerHTML='';
-  D.forEach(x=>{
-    const b=document.createElement('button');b.textContent=x.no;
-    b.className=x.terkunci?'k':x.ragu?'r':x.terjawab?'j':'';
-    if(cur&&x.soal_id===cur.soal_id)b.classList.add('c');
-    b.disabled=x.terkunci||!BK;
-    b.onclick=()=>{if(cur&&x.soal_id!==cur.soal_id&&beku()>0)return toast('Pindah soal aktif lagi dalam '+beku()+' detik');
-      $('sheet').hidden=true;if(!cur||x.soal_id!==cur.soal_id)buka(x.soal_id)};
-    g.appendChild(b)});
-  $('sheet').hidden=false;
-}
-function startTick(){
-  clearInterval(tm);
-  tm=setInterval(async()=>{
-    if(done||!cur)return;
-    const n=Date.now(),dt=(n-last)/1000;last=n;sq-=dt;st-=dt;
-    $('tqv').textContent=f(sq);$('ttv').textContent=f(st);$('tqv').classList.toggle('red',sq<=10);tombol();
-    if(dirty&&!syncing)simpan();
-    if((sq<=0||st<=0)&&!syncing){syncing=true;try{await auto()}catch(e){}syncing=false}
-  },1000);
-}
-function pelanggaran(){
-  if(!S||done||!cur)return;
-  rpc('catat_pelanggaran',{...P(),p_jenis:'keluar halaman'}).then(r=>{
-    if(r.selesai){akhir();return}
-    dlg('Anda keluar dari halaman ujian','Pelanggaran tercatat: '+r.pelanggaran+(r.maks>0?' dari '+r.maks+'. Jika mencapai batas, ujian otomatis dikumpulkan.':'.'),[['Mengerti']]);
-  }).catch(()=>{});
-}
-function akhir(n){
-  done=true;clearInterval(tm);drop();$('modal').hidden=true;$('sheet').hidden=true;
-  $('hasil').textContent=(n!=null)?'Nilai Anda: '+n:'';show('v-akhir');
-}
+    const have=new Map(KLS.map(k=>[k.nama.toLowerCase(),k.id])),baru=[...new Set(rows.map(r=>r[2]).filter(n=>!have.has(n.toLowerCase())))];
+    if(baru.length){const c=await api('POST','/rest/v1/kelas',baru.map(nama=>({nama})),{Prefer:'return=representation'});c.forEach(k=>have.set(k.nama.toLowerCase(),k.id))}
+    const m=new Map();rows.forEach(r=>m.set(r[0],{nis:r[0],nama:r[1],kelas_id:have.get(r[2].toLowerCase()),...(adaNo?{no_peserta:r[3]}:{})}));
+    await api('POST','/rest/v1/siswa?on_conflict=nis',[...m.values()],{Prefer:'resolution=merge-duplicates'});
+    msg(m.size+' siswa diimpor');tab('siswa')
+  }catch(e){msg(e.message,1)}}
 
-$('bmasuk').onclick=masuk;
-$('tk').onkeydown=e=>{if(e.key==='Enter')masuk()};
-$('bprev').onclick=()=>go(-1);
-$('bnext').onclick=()=>go(1);
-$('bgrid').onclick=daftar;
-$('gtutup').onclick=()=>$('sheet').hidden=true;
-$('bragu').onclick=()=>{if(!cur)return;cur.ragu=!cur.ragu;$('bragu').classList.toggle('on',cur.ragu);simpan()};
-$('uraian').oninput=e=>{cur.jawaban_teks=e.target.value;clearTimeout(sv);sv=setTimeout(()=>{sv=null;simpan()},900)};
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){if(!away){away=true;pelanggaran()}}else away=false});
-document.addEventListener('contextmenu',e=>e.preventDefault());
-
-(async()=>{
-  let s=null;try{s=JSON.parse(localStorage.getItem('cbt'))}catch(e){}
-  if(s&&s.sid){S=s;try{await mulai();return}catch(e){if(/valid|masuk kembali/i.test(e.message)){drop();S=null}}}
-  show('v-login');
-})();
+const H={
+  out(){A=null;try{sessionStorage.removeItem('adm')}catch(e){}location.reload()},
+  tab:i=>tab(i),akunadd,kadd,sadd,simp,
+  akunpw:(i,q)=>ask('Reset password','Password baru untuk '+q+' (minimal 6 karakter):',async v=>{try{await api('POST','/rest/v1/rpc/reset_password_akun',{p_id:i,p_password:v||''});msg('Password '+q+' diubah')}catch(e){msg(e.message,1)}},'Simpan','Password baru'),
+  akuntg:async(i,q)=>{try{await api('PATCH','/rest/v1/profiles?id=eq.'+i,{aktif:q==='1'});vAkun()}catch(e){msg(e.message,1)}},
+  kdel:(i,q)=>ask('Hapus kelas '+q+'?','Siswa di kelas ini tidak terhapus, tetapi kelasnya menjadi kosong.',async()=>{try{await api('DELETE','/rest/v1/kelas?id=eq.'+i);vKelas2()}catch(e){msg(e.message,1)}}),
+  stg:async(i,q)=>{try{await api('PATCH','/rest/v1/siswa?id=eq.'+i,{aktif:q==='1'});tab('siswa')}catch(e){msg(e.message,1)}},
+  sdel:(i,q)=>ask('Hapus siswa?',q+' beserta hasil ujiannya akan dihapus permanen.',async()=>{try{await api('DELETE','/rest/v1/siswa?id=eq.'+i);tab('siswa')}catch(e){msg(e.message,1)}})};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;e.preventDefault();const f=H[t.dataset.a];if(f)f(t.dataset.id,t.dataset.q)});
+$('#bl').onclick=login;$('#p').onkeydown=e=>{if(e.key==='Enter')login()};
+(async()=>{let s=null;try{s=JSON.parse(sessionStorage.getItem('adm'))}catch(e){}
+  if(s&&s.token){A=s;try{await mulai()}catch(e){A=null}}})();
 </script>
 </body>
 </html>
