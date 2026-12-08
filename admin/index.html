@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBT Admin - SMAN 1 Pronojiwo</title>
+<style>
+:root{--ink:#1d2a35;--paper:#f6f7f3;--card:#fff;--line:#d9ddd5;--main:#0f766e;--warn:#b45309;--red:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+[hidden]{display:none!important}
+header{background:var(--ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+main{max-width:960px;margin:0 auto;padding:16px 14px 60px}
+h1{font:700 22px Georgia,serif;margin:0 0 12px}h2{font:700 17px Georgia,serif;margin:0 0 8px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs .b{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 3px}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid #b8beb6;border-radius:7px;background:#fff;color:var(--ink)}
+textarea{min-height:130px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.b{font:inherit;font-weight:600;border:0;border-radius:7px;padding:9px 14px;background:var(--main);color:#fff;cursor:pointer}
+.b.g{background:#e8ebe6;color:var(--ink)}.b.d{background:var(--red)}.b.sm{padding:4px 9px;font-size:13px}.b:disabled{opacity:.5}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:#e8ebe6}
+.tag.ok{background:#d1f0e9;color:#0b5a54}.tag.no{background:#f3dcdc;color:var(--red)}
+.mut{color:#5b6a73;font-size:13px}.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:30;max-width:90%}
+#msg.e{background:var(--red)}
+.ov{position:fixed;inset:0;background:rgba(20,30,38,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ov .card{max-width:420px;width:100%;margin:0}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#lg{max-width:360px;margin:12vh auto;padding:0 16px}
+</style>
+</head>
+<body>
+<div id="lg"><div class="card"><h1>Masuk Admin</h1>
+<label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="none">
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+<p id="le" class="mut" style="color:var(--red)"></p><button id="bl" class="b" style="width:100%">Masuk</button></div></div>
+<div id="app" hidden></div><div id="msg" hidden></div>
+<div id="md" class="ov" hidden><div class="card"><b id="mt"></b><p id="mb"></p><div class="acts" id="ma"></div></div></div>
+
+<script>
+const U='https://mlkhinrumhymhoyvedaw.supabase.co',K='sb_publishable_Mm2VCnYpWaKRf56eBwXRZw_PVFtbVTw';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let A=null,KLS=[],TAB='akun',FK='';
+const ROLE={admin:'Admin utama',admin_pembantu:'Admin pembantu',guru:'Guru'};
+
+function msg(t,e){const m=$('#msg');m.textContent=t;m.className=e?'e':'';m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>m.hidden=true,4000)}
+function ask(t,b,ok,label,inp){$('#mt').textContent=t;$('#mb').innerHTML=esc(b)+(inp?'<input id="mi" type="text" style="margin-top:8px" placeholder="'+esc(inp)+'">':'');
+  const a=$('#ma');a.innerHTML='';const y=document.createElement('button'),n=document.createElement('button');
+  y.className='b'+(inp?'':' d');y.textContent=label||'Ya';n.className='b g';n.textContent='Batal';
+  y.onclick=()=>{const v=inp?$('#mi').value:null;$('#md').hidden=true;ok(v)};n.onclick=()=>$('#md').hidden=true;a.append(y,n);$('#md').hidden=false}
+const keep=()=>{try{sessionStorage.setItem('adm',JSON.stringify(A))}catch(e){}};
+async function refresh(){
+  try{const r=await fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:A.refresh})});
+    const j=await r.json();if(!r.ok)return false;A.token=j.access_token;A.refresh=j.refresh_token;keep();return true}catch(e){return false}}
+async function api(m,p,b,hd){
+  const go=()=>fetch(U+p,{method:m,headers:{apikey:K,...(A?{Authorization:'Bearer '+A.token}:{}),...(b!==undefined?{'Content-Type':'application/json'}:{}),...hd},body:b===undefined?undefined:JSON.stringify(b)});
+  let r;try{r=await go()}catch(e){throw new Error('Tidak ada koneksi internet')}
+  if(r.status===401&&A&&await refresh())r=await go();
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error))||'Kesalahan '+r.status);
+  return j}
+
+async function login(){
+  const u=$('#u').value.trim().toLowerCase(),p=$('#p').value;$('#le').textContent='';
+  if(!u||!p){$('#le').textContent='Isi username dan password.';return}
+  $('#bl').disabled=true;
+  try{
+    const r=await fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:u+'@smanpro.test',password:p})});
+    const j=await r.json();if(!r.ok)throw new Error('Username atau password salah');
+    A={token:j.access_token,refresh:j.refresh_token,uid:j.user.id};
+    const pr=await api('GET','/rest/v1/profiles?id=eq.'+A.uid+'&select=nama,role,aktif');
+    if(!pr[0]||!pr[0].aktif)throw new Error('Akun tidak aktif');
+    if(pr[0].role==='guru')throw new Error('Akun ini bukan admin. Gunakan halaman guru.');
+    A.nama=pr[0].nama;A.role=pr[0].role;keep();await mulai();
+  }catch(e){A=null;$('#le').textContent=e.message}
+  $('#bl').disabled=false}
+async function mulai(){$('#lg').hidden=true;app.hidden=false;await tab(TAB)}
+function page(h){app.innerHTML='<header><b>CBT SMAN 1 Pronojiwo - Admin</b><span>'+esc(A.nama)+' ('+ROLE[A.role]+') <button class="b g sm" data-a="out">Keluar</button></span></header><main><div class="tabs">'+
+  [['akun','Akun guru'],['kelas','Kelas'],['siswa','Siswa']].map(t=>'<button class="b'+(TAB===t[0]?'':' g')+'" data-a="tab" data-id="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+h+'</main>'}
+async function tab(t){
+  TAB=t;page('<p class="mut">Memuat...</p>');
+  try{KLS=await api('GET','/rest/v1/kelas?order=nama');await({akun:vAkun,kelas:vKelas,siswa:vSiswa}[t])()}catch(e){msg(e.message,1)}}
+
+/* ---------- AKUN ---------- */
+async function vAkun(){
+  const P=await api('GET','/rest/v1/profiles?order=role,nama'),n=r=>P.filter(x=>x.role===r&&x.aktif).length;
+  const can=p=>A.role==='admin'?true:p.role==='guru';
+  page('<div class="card"><h2>Tambah akun</h2><p class="mut">Admin pembantu: '+n('admin_pembantu')+' dari 5 · Guru: '+n('guru')+' dari 30 (akun aktif)</p><div class="row"><div><label>Username</label><input id="a_u" autocapitalize="none"></div><div><label>Nama lengkap</label><input id="a_n"></div><div><label>Password awal</label><input id="a_p" type="text"></div><div><label>Peran</label><select id="a_r"><option value="guru">Guru</option>'+(A.role==='admin'?'<option value="admin_pembantu">Admin pembantu</option>':'')+'</select></div></div><div class="acts"><button class="b" data-a="akunadd">Tambah akun</button></div></div>'+
+    '<div class="card sc"><table><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Status</th><th></th></tr>'+
+    P.map(p=>'<tr><td>'+esc(p.username)+'</td><td>'+esc(p.nama)+'</td><td>'+ROLE[p.role]+'</td><td><span class="tag '+(p.aktif?'ok':'no')+'">'+(p.aktif?'aktif':'nonaktif')+'</span></td><td>'+
+      (can(p)&&(p.role!=='admin'||p.id===A.uid)?'<button class="b sm g" data-a="akunpw" data-id="'+p.id+'" data-q="'+esc(p.username)+'">Reset password</button> ':'')+
+      (can(p)&&p.role!=='admin'?'<button class="b sm '+(p.aktif?'d':'')+'" data-a="akuntg" data-id="'+p.id+'" data-q="'+(p.aktif?0:1)+'">'+(p.aktif?'Nonaktifkan':'Aktifkan')+'</button>':'')+'</td></tr>').join('')+'</table></div>')}
+async function akunadd(){
+  const u=$('#a_u').value.trim().toLowerCase(),nm=$('#a_n').value.trim(),pw=$('#a_p').value,r=$('#a_r').value;
+  if(!u||!nm||!pw)return msg('Lengkapi username, nama, dan password',1);
+  try{await api('POST','/rest/v1/rpc/buat_akun',{p_username:u,p_password:pw,p_nama:nm,p_role:r});msg('Akun '+u+' dibuat');vAkun()}catch(e){msg(e.message,1)}}
+
+/* ---------- KELAS ---------- */
+async function vKelas(){
+  const S=await api('GET','/rest/v1/siswa?select=kelas_id&limit=5000'),c={};S.forEach(s=>c[s.kelas_id]=(c[s.kelas_id]||0)+1);
+  page('<div class="card"><h2>Tambah kelas</h2><div class="row"><div><input id="k_n" placeholder="Contoh: XII-5"></div><div><button class="b" data-a="kadd">Tambah</button></div></div></div><div class="card sc"><table><tr><th>Kelas</th><th>Jumlah siswa</th><th></th></tr>'+
+    (KLS.map(k=>'<tr><td>'+esc(k.nama)+'</td><td>'+(c[k.id]||0)+'</td><td><button class="b sm d" data-a="kdel" data-id="'+k.id+'" data-q="'+esc(k.nama)+'">Hapus</button></td></tr>').join('')||'<tr><td colspan="3" class="mut">Belum ada kelas.</td></tr>')+'</table></div>')}
+async function kadd(){const n=$('#k_n').value.trim();if(!n)return;try{await api('POST','/rest/v1/kelas',{nama:n});vKelas2()}catch(e){msg(/duplicate|unique/i.test(e.message)?'Kelas sudah ada':e.message,1)}}
+const vKelas2=()=>tab('kelas');
+
+/* ---------- SISWA ---------- */
+async function vSiswa(){
+  const S=await api('GET','/rest/v1/siswa?select=*,kelas(nama)&order=nama&limit=1000'+(FK?'&kelas_id=eq.'+FK:''));
+  page('<div class="card"><h2>Impor siswa dari Excel</h2><p class="mut">Salin kolom dari Excel dengan urutan NIS, Nama, Kelas, Nomor Peserta lalu tempel di bawah, satu siswa per baris. Kolom Nomor Peserta harus terisi untuk semua baris, atau dikosongkan untuk semua. Kelas yang belum ada dibuat otomatis. NIS yang sudah ada akan diperbarui.</p><textarea id="s_imp" placeholder="1001&#9;Budi Santoso&#9;XII-5&#9;2026-0001"></textarea><div class="acts"><button class="b" data-a="simp">Impor</button></div></div>'+
+    '<div class="card"><h2>Tambah satu siswa</h2><div class="row"><div><input id="s_nis" placeholder="NIS"></div><div><input id="s_no" placeholder="Nomor peserta"></div><div><input id="s_nm" placeholder="Nama"></div><div><select id="s_k">'+KLS.map(k=>'<option value="'+k.id+'">'+esc(k.nama)+'</option>').join('')+'</select></div><div><button class="b" data-a="sadd">Tambah</button></div></div></div>'+
+    '<div class="card"><div class="row"><div><label>Tampilkan kelas</label><select id="s_f"><option value="">Semua kelas</option>'+KLS.map(k=>'<option value="'+k.id+'"'+(String(k.id)===FK?' selected':'')+'>'+esc(k.nama)+'</option>').join('')+'</select></div></div><div class="sc"><table><tr><th>No. peserta</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th></th></tr>'+
+    (S.map(s=>'<tr><td>'+esc(s.no_peserta)+'</td><td>'+esc(s.nis)+'</td><td>'+esc(s.nama)+'</td><td>'+esc(s.kelas&&s.kelas.nama)+'</td><td><span class="tag '+(s.aktif?'ok':'no')+'">'+(s.aktif?'aktif':'nonaktif')+'</span></td><td><button class="b sm g" data-a="stg" data-id="'+s.id+'" data-q="'+(s.aktif?0:1)+'">'+(s.aktif?'Nonaktifkan':'Aktifkan')+'</button> <button class="b sm d" data-a="sdel" data-id="'+s.id+'" data-q="'+esc(s.nama)+'">Hapus</button></td></tr>').join('')||'<tr><td colspan="6" class="mut">Belum ada siswa.</td></tr>')+'</table></div><p class="mut">'+S.length+' siswa ditampilkan (maksimal 1000, pilih kelas untuk menyaring).</p></div>');
+  $('#s_f').onchange=e=>{FK=e.target.value;tab('siswa')}}
+async function sadd(){
+  const nis=$('#s_nis').value.trim(),no=$('#s_no').value.trim(),nm=$('#s_nm').value.trim(),k=+$('#s_k').value;
+  if(!nis||!no||!nm||!k)return msg('Lengkapi NIS, nomor peserta, nama, dan kelas',1);
+  try{await api('POST','/rest/v1/siswa',{nis,no_peserta:no,nama:nm,kelas_id:k});msg('Siswa ditambahkan');tab('siswa')}catch(e){msg(/duplicate|unique/i.test(e.message)?'NIS atau nomor peserta sudah terdaftar':e.message,1)}}
+async function simp(){
+  const rows=$('#s_imp').value.split(/\r?\n/).map(l=>l.split(/\t|;|,/).map(x=>x.trim())).filter(r=>r.length>=3&&r[0]&&r[1]&&r[2]&&r[0].toLowerCase()!=='nis');
+  if(!rows.length)return msg('Tidak ada baris yang bisa dibaca. Pastikan kolom: NIS, Nama, Kelas, Nomor Peserta.',1);
+  const adaNo=rows.filter(r=>r[3]).length;
+  if(adaNo&&adaNo<rows.length)return msg('Nomor peserta harus terisi untuk semua baris, atau kosong untuk semua.',1);
+  try{
+    const have=new Map(KLS.map(k=>[k.nama.toLowerCase(),k.id])),baru=[...new Set(rows.map(r=>r[2]).filter(n=>!have.has(n.toLowerCase())))];
+    if(baru.length){const c=await api('POST','/rest/v1/kelas',baru.map(nama=>({nama})),{Prefer:'return=representation'});c.forEach(k=>have.set(k.nama.toLowerCase(),k.id))}
+    const m=new Map();rows.forEach(r=>m.set(r[0],{nis:r[0],nama:r[1],kelas_id:have.get(r[2].toLowerCase()),...(adaNo?{no_peserta:r[3]}:{})}));
+    await api('POST','/rest/v1/siswa?on_conflict=nis',[...m.values()],{Prefer:'resolution=merge-duplicates'});
+    msg(m.size+' siswa diimpor');tab('siswa')
+  }catch(e){msg(e.message,1)}}
+
+const H={
+  out(){A=null;try{sessionStorage.removeItem('adm')}catch(e){}location.reload()},
+  tab:i=>tab(i),akunadd,kadd,sadd,simp,
+  akunpw:(i,q)=>ask('Reset password','Password baru untuk '+q+' (minimal 6 karakter):',async v=>{try{await api('POST','/rest/v1/rpc/reset_password_akun',{p_id:i,p_password:v||''});msg('Password '+q+' diubah')}catch(e){msg(e.message,1)}},'Simpan','Password baru'),
+  akuntg:async(i,q)=>{try{await api('PATCH','/rest/v1/profiles?id=eq.'+i,{aktif:q==='1'});vAkun()}catch(e){msg(e.message,1)}},
+  kdel:(i,q)=>ask('Hapus kelas '+q+'?','Siswa di kelas ini tidak terhapus, tetapi kelasnya menjadi kosong.',async()=>{try{await api('DELETE','/rest/v1/kelas?id=eq.'+i);vKelas2()}catch(e){msg(e.message,1)}}),
+  stg:async(i,q)=>{try{await api('PATCH','/rest/v1/siswa?id=eq.'+i,{aktif:q==='1'});tab('siswa')}catch(e){msg(e.message,1)}},
+  sdel:(i,q)=>ask('Hapus siswa?',q+' beserta hasil ujiannya akan dihapus permanen.',async()=>{try{await api('DELETE','/rest/v1/siswa?id=eq.'+i);tab('siswa')}catch(e){msg(e.message,1)}})};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;e.preventDefault();const f=H[t.dataset.a];if(f)f(t.dataset.id,t.dataset.q)});
+$('#bl').onclick=login;$('#p').onkeydown=e=>{if(e.key==='Enter')login()};
+(async()=>{let s=null;try{s=JSON.parse(sessionStorage.getItem('adm'))}catch(e){}
+  if(s&&s.token){A=s;try{await mulai()}catch(e){A=null}}})();
+</script>
+</body>
+</html>
