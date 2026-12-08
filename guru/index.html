@@ -49,9 +49,9 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 let A=null,KLS=[],CUR=null;
 
 function msg(t,e){const m=$('#msg');m.textContent=t;m.className=e?'e':'';m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>m.hidden=true,3500)}
-function ask(t,b,ok,label){$('#mt').textContent=t;$('#mb').textContent=b;const a=$('#ma');a.innerHTML='';
-  const y=document.createElement('button'),n=document.createElement('button');y.className='b d';y.textContent=label||'Ya';n.className='b g';n.textContent='Batal';
-  y.onclick=()=>{$('#md').hidden=true;ok()};n.onclick=()=>$('#md').hidden=true;a.append(y,n);$('#md').hidden=false}
+function ask(t,b,ok,label,inp){$('#mt').textContent=t;$('#mb').innerHTML=esc(b)+(inp?'<input id="mi" type="text" style="margin-top:8px" placeholder="'+esc(inp)+'">':'');const a=$('#ma');a.innerHTML='';
+  const y=document.createElement('button'),n=document.createElement('button');y.className='b'+(inp?'':' d');y.textContent=label||'Ya';n.className='b g';n.textContent='Batal';
+  y.onclick=()=>{const v=inp?$('#mi').value:null;$('#md').hidden=true;ok(v)};n.onclick=()=>$('#md').hidden=true;a.append(y,n);$('#md').hidden=false}
 async function refresh(){
   try{const r=await fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:A.refresh})});
     const j=await r.json();if(!r.ok)return false;A.token=j.access_token;A.refresh=j.refresh_token;keep();return true}catch(e){return false}}
@@ -78,7 +78,7 @@ async function login(){
   }catch(e){A=null;$('#le').textContent=e.message}
   $('#bl').disabled=false}
 async function mulai(){KLS=await api('GET','/rest/v1/kelas?order=nama');$('#lg').hidden=true;app.hidden=false;vList()}
-function page(h){app.innerHTML='<header><b>CBT SMAN 1 Pronojiwo - Guru</b><span>'+esc(A.nama)+' <button class="b g sm" data-a="out">Keluar</button></span></header><main>'+h+'</main>'}
+function page(h){app.innerHTML='<header><b>CBT SMAN 1 Pronojiwo - Guru</b><span>'+esc(A.nama)+' <button class="b g sm" data-a="mypw">Ganti sandi</button> <button class="b g sm" data-a="out">Keluar</button></span></header><main>'+h+'</main>'}
 const tgl=s=>s?new Date(s).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'-';
 const loc=s=>{const d=new Date(s);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
 const tok=()=>Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
@@ -126,7 +126,7 @@ async function soal(id){
     const [u]=await api('GET','/rest/v1/ujian?id=eq.'+id),Q=await api('GET','/rest/v1/soal?ujian_id=eq.'+id+'&order=urutan&select=*,kunci_jawaban(jawaban)');
     CUR={u,Q};const tb=Q.reduce((s,q)=>s+q.bobot,0),tw=Q.reduce((s,q)=>s+(q.durasi_detik||q.bobot*u.detik_per_bobot),0);
     page('<button class="b g sm" data-a="list">&larr; Daftar ujian</button><h1 style="margin-top:10px">'+esc(u.judul)+'</h1><p class="mut">'+Q.length+' soal · total bobot '+tb+' · total jatah waktu soal '+Math.round(tw/60)+' menit (durasi ujian '+u.durasi_total_menit+' menit)</p>'+
-      '<button class="b" data-a="sform" data-id="'+id+'">+ Tambah soal</button><div style="margin-top:12px">'+
+      '<div class="acts"><button class="b" data-a="sform" data-id="'+id+'">+ Tambah soal manual</button><button class="b" data-a="ai" data-id="'+id+'">Bantuan AI / tempel soal</button><button class="b g" data-a="unduh" data-id="'+id+'">Unduh soal (Word)</button></div><div style="margin-top:12px">'+
       Q.map(q=>'<div class="card"><span class="tag">No '+q.urutan+'</span> <span class="tag">'+(q.tipe==='pg'?'Pilihan ganda':'Uraian')+'</span> <span class="tag">bobot '+q.bobot+'</span> <span class="tag">'+(q.durasi_detik||q.bobot*u.detik_per_bobot)+' dtk'+(q.durasi_detik?' (manual)':'')+'</span><p>'+esc(q.teks.slice(0,160))+'</p>'+
         '<div class="acts"><button class="b sm g" data-a="sform" data-id="'+id+'" data-q="'+q.id+'">Ubah</button><button class="b sm d" data-a="sdel" data-id="'+id+'" data-q="'+q.id+'">Hapus</button></div></div>').join('')+'</div>')
   }catch(e){msg(e.message,1)}}
@@ -170,7 +170,58 @@ function csv(){
   const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"',rows=[['NIS','Nama','Kelas','Status','Nilai','Pelanggaran']].concat(CUR.R.map(r=>[r.nis,r.nama,r.kelas,r.status,r.nilai,r.pelanggaran]));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='nilai-'+CUR.u.token+'.csv';a.click()}
 
+/* ---------- BANTUAN AI + TEMPEL SOAL ---------- */
+function ai(uid){
+  page('<button class="b g sm" data-a="soal" data-id="'+uid+'">&larr; Kembali</button><h1 style="margin-top:10px">Bantuan AI dan tempel soal</h1>'+
+  '<div class="card"><h2>Langkah 1. Buat perintah untuk AI</h2><p class="mut">Isi data di bawah, salin perintahnya, lalu tempel ke AI pilihan Bapak (Claude, ChatGPT, Gemini, dan lain-lain). Web ini tidak mengirim apa pun ke AI.</p>'+
+  '<div class="row"><div><label>Mata pelajaran / topik</label><input id="ai_t" placeholder="Contoh: Surat lamaran kerja"></div><div><label>Kelas / jenjang</label><input id="ai_k" value="Kelas XII SMA"></div><div><label>Jumlah soal</label><input type="number" id="ai_n" min="1" max="50" value="10"></div><div><label>Tingkat</label><select id="ai_l"><option>mudah</option><option selected>sedang</option><option>sulit (HOTS)</option></select></div></div>'+
+  '<label>Catatan tambahan (opsional)</label><input id="ai_c" placeholder="Contoh: sertakan teks bacaan pendek di setiap soal"><div class="acts"><button class="b" data-a="aiprompt">Buat perintah</button></div>'+
+  '<textarea id="ai_p" style="margin-top:10px" placeholder="Perintah akan muncul di sini" readonly></textarea><div class="acts"><button class="b g sm" data-a="aicopy">Salin perintah</button></div></div>'+
+  '<div class="card"><h2>Langkah 2. Tempel hasil dari AI (atau soal dari Word)</h2><p class="mut">Format: nomor soal, pilihan A sampai E, lalu baris Kunci. Soal pilihan ganda saja. Periksa dulu hasilnya sebelum ditambahkan.</p>'+
+  '<textarea id="ai_r" style="min-height:200px" placeholder="1. Pertanyaan ...&#10;A. ...&#10;B. ...&#10;C. ...&#10;D. ...&#10;E. ...&#10;Kunci: B"></textarea>'+
+  '<div class="row"><div><label>Bobot tiap soal</label><input type="number" id="ai_b" min="1" value="1"></div></div><div class="acts"><button class="b g" data-a="aicek">Periksa</button><button class="b" data-a="aitambah" data-id="'+uid+'">Tambahkan ke ujian</button></div><div id="ai_h" class="mut" style="margin-top:8px"></div></div>')}
+function parseSoal(t){
+  const out=[];let q=null;
+  const push=()=>{if(q&&q.teks&&q.o.length>=2&&q.k!=null)out.push(q);q=null};
+  t.split(/\r?\n/).forEach(l=>{l=l.replace(/\*+/g,'').replace(/^[#>\s]+/,'').trim();if(!l)return;
+    let m;
+    if(m=l.match(/^(?:soal\s*)?(\d{1,3})\s*[.)]\s+(.+)/i)){push();q={teks:m[2],o:[],k:null};return}
+    if(!q)return;
+    if(m=l.match(/^(?:kunci|jawaban)(?:\s+jawaban)?\s*[:=]\s*\**\(?([A-E])\)?/i)){q.k=m[1].toUpperCase().charCodeAt(0)-65;return}
+    if(m=l.match(/^\(?([A-Ea-e])\s*[.)]\s*(.+)/)){q.o[m[1].toUpperCase().charCodeAt(0)-65]=m[2].replace(/\*+/g,'').trim();return}
+    if(!q.o.filter(Boolean).length)q.teks+='\n'+l});
+  push();return out.filter(x=>x.k>=0&&x.o[x.k]).map(x=>({teks:x.teks.replace(/\*+/g,''),o:x.o.filter(Boolean).slice(0,5),k:x.o.slice(0,x.k).filter(Boolean).length}))}
+function aiprompt(){
+  const v=i=>$('#'+i).value.trim();if(!v('ai_t'))return msg('Isi topik dulu',1);
+  $('#ai_p').value='Buatkan '+v('ai_n')+' soal pilihan ganda untuk '+v('ai_k')+' dengan topik "'+v('ai_t')+'", tingkat kesulitan '+$('#ai_l').value+'. '+(v('ai_c')?v('ai_c')+'. ':'')+
+  'Setiap soal punya 5 pilihan (A sampai E) dan hanya satu jawaban benar. Gunakan bahasa Indonesia yang baku. Tulis PERSIS dengan format berikut tanpa tambahan teks lain, tanpa tabel, dan tanpa huruf tebal:\n\n1. Teks pertanyaan\nA. pilihan A\nB. pilihan B\nC. pilihan C\nD. pilihan D\nE. pilihan E\nKunci: C\n\n2. dan seterusnya.'}
+function aicek(){const r=parseSoal($('#ai_r').value);$('#ai_h').textContent=r.length?r.length+' soal terbaca. Contoh soal 1: '+r[0].teks.slice(0,80)+' (kunci '+'ABCDE'[r[0].k]+')':'Belum ada soal yang terbaca. Pastikan ada nomor soal, pilihan A sampai E, dan baris Kunci.'}
+async function aitambah(uid){
+  const r=parseSoal($('#ai_r').value);if(!r.length)return msg('Belum ada soal yang terbaca',1);
+  try{
+    let u=(CUR.Q||[]).reduce((m,x)=>Math.max(m,x.urutan),0);const b=+$('#ai_b').value||1;
+    const rows=await api('POST','/rest/v1/soal',r.map(x=>({ujian_id:uid,urutan:++u,tipe:'pg',teks:x.teks,opsi:x.o,bobot:b})),{Prefer:'return=representation'});
+    await api('POST','/rest/v1/kunci_jawaban',rows.map((s,i)=>({soal_id:s.id,jawaban:r[i].k+1})));
+    msg(r.length+' soal ditambahkan');soal(uid)
+  }catch(e){msg(e.message,1)}}
+
+/* ---------- UNDUH SOAL (WORD) UNTUK OPERATOR ---------- */
+async function unduh(id){
+  try{
+    const [u]=await api('GET','/rest/v1/ujian?id=eq.'+id),Q=await api('GET','/rest/v1/soal?ujian_id=eq.'+id+'&order=urutan&select=*,kunci_jawaban(jawaban)');
+    const kj=q=>{const k=Array.isArray(q.kunci_jawaban)?q.kunci_jawaban[0]:q.kunci_jawaban;return k?'ABCDE'[k.jawaban-1]:'-'};
+    let h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(u.judul)+'</title><style>body{font-family:"Times New Roman",serif;font-size:12pt}td,th{border:1px solid #000;padding:3px 6px}table{border-collapse:collapse}</style></head><body>'+
+      '<h2 style="text-align:center">NASKAH SOAL</h2><p style="text-align:center"><b>'+esc(u.judul)+'</b><br>'+esc(u.mapel||'')+'</p><table style="width:100%"><tr><td>Guru pengampu</td><td>'+esc(A.nama)+'</td><td>Token ujian</td><td>'+esc(u.token)+'</td></tr><tr><td>Jumlah soal</td><td>'+Q.length+'</td><td>Durasi total</td><td>'+u.durasi_total_menit+' menit</td></tr></table><br>';
+    Q.forEach((q,i)=>{h+='<p><b>'+(i+1)+'.</b> '+esc(q.teks).replace(/\n/g,'<br>')+' <i>(bobot '+q.bobot+')</i></p>'+(q.gambar_url?'<p><img src="'+esc(q.gambar_url)+'" width="320"></p>':'');
+      if(q.tipe==='pg')(q.opsi||[]).forEach((o,k)=>{h+='<p style="margin:0 0 0 24pt">'+'ABCDE'[k]+'. '+esc(o)+'</p>'});else h+='<p style="margin:0 0 0 24pt"><i>(soal uraian)</i></p>';h+='<br>'});
+    h+='<br style="page-break-before:always"><h3>KUNCI JAWABAN</h3><table><tr><th>No</th><th>Kunci</th><th>Bobot</th></tr>'+Q.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+(q.tipe==='pg'?kj(q):'uraian')+'</td><td>'+q.bobot+'</td></tr>').join('')+'</table><br><table style="width:100%"><tr><td style="height:70px">Guru pengampu<br><br><br>'+esc(A.nama)+'</td><td>Operator ujian<br><br><br>.........................</td></tr></table></body></html>';
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'}));a.download='soal-'+(u.mapel||'ujian').replace(/[^A-Za-z0-9]+/g,'-')+'-'+u.token+'.doc';a.click();msg('Naskah soal diunduh. Serahkan ke operator ujian.')
+  }catch(e){msg(e.message,1)}}
+
 const H={
+  mypw:()=>ask('Ganti sandi','Ketik password baru Anda:',async v=>{if(!v)return msg('Password tidak boleh kosong',1);try{await api('POST','/rest/v1/rpc/ganti_sandi_saya',{p_baru:v});msg('Sandi Anda sudah diganti')}catch(e){msg(e.message,1)}},'Simpan','Password baru'),
+  ai,aiprompt,aicek,aitambah:(i)=>aitambah(i),unduh:(i)=>unduh(i),
+  aicopy(){const t=$('#ai_p');if(!t.value)return msg('Buat perintah dulu',1);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}msg('Perintah disalin')},
   out(){A=null;try{sessionStorage.removeItem('g')}catch(e){}location.reload()},
   list:vList,uform:(i)=>uform(i||null),usave:(i)=>usave(i||null),soal:(i)=>soal(i),rekap:(i)=>rekap(i),csv,
   udel:i=>ask('Hapus ujian?','Semua soal dan hasil siswa pada ujian ini ikut terhapus.',async()=>{try{await api('DELETE','/rest/v1/ujian?id=eq.'+i);msg('Ujian dihapus');vList()}catch(e){msg(e.message,1)}}),
