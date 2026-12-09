@@ -68,6 +68,7 @@ footer .b{flex:1;padding:12px 6px}
     <button id="bmasuk" class="b full">Mulai ujian</button>
     <div id="err"></div>
   </div>
+  <div id="jadwal" class="box" style="margin-top:12px" hidden></div>
 </section>
 
 <section id="v-ujian" class="v" hidden>
@@ -99,6 +100,16 @@ footer .b{flex:1;padding:12px 6px}
   </div>
 </section>
 
+<section id="v-kunci" class="v" hidden style="justify-content:center;align-items:center;padding:20px">
+  <div class="box">
+    <h1>Akun terkunci</h1>
+    <p class="sub">Anda keluar dari halaman ujian. Waktu ujian tetap berjalan. Minta kode buka kepada pengawas, lalu masukkan di bawah.</p>
+    <label for="kode">Kode dari pengawas</label>
+    <input id="kode" inputmode="numeric" autocomplete="off" maxlength="6">
+    <button id="bkunci" class="b full">Buka kunci</button>
+    <div id="kmsg" style="color:var(--red);font-size:14px;min-height:20px;margin-top:10px"></div>
+  </div>
+</section>
 <div id="modal" class="ov" hidden><div class="sh"><h2 id="mt"></h2><p id="mb"></p><div id="ma" class="act"></div></div></div>
 <div id="sheet" class="ov" hidden><div class="sh"><h2>Daftar soal</h2><div id="gr" class="gr"></div>
   <div class="lg"><span>Hijau: dijawab</span><span>Oranye: ragu-ragu</span><span>Putih: belum dijawab</span><span>Abu-abu: waktu habis</span></div>
@@ -109,10 +120,10 @@ footer .b{flex:1;padding:12px 6px}
 const API='https://mlkhinrumhymhoyvedaw.supabase.co/rest/v1/rpc/';
 const KEY='sb_publishable_Mm2VCnYpWaKRf56eBwXRZw_PVFtbVTw';
 const $=i=>document.getElementById(i), L='ABCDE';
-let S=null,D=[],BK=true,cur=null,sq=0,st=0,last=0,done=false,dirty=false,syncing=false,tm=null,sv=null,away=false;
+let locked=false,S=null,D=[],BK=true,cur=null,sq=0,st=0,last=0,done=false,dirty=false,syncing=false,tm=null,sv=null,away=false;
 
 const f=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-const show=v=>['v-login','v-ujian','v-akhir'].forEach(x=>$(x).hidden=x!==v);
+const show=v=>['v-login','v-ujian','v-akhir','v-kunci'].forEach(x=>$(x).hidden=x!==v);
 function toast(t,ms){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,ms||3500)}
 function dlg(t,b,btns){$('mt').textContent=t;$('mb').textContent=b;const a=$('ma');a.innerHTML='';
   btns.forEach(([l,fn,c])=>{const e=document.createElement('button');e.textContent=l;e.className='b '+(c||'');
@@ -126,7 +137,7 @@ async function rpc(fn,a){
   try{r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a)})}
   catch(e){throw new Error('Tidak ada koneksi internet')}
   const j=await r.json().catch(()=>null);
-  if(!r.ok)throw new Error((j&&j.message)||'Terjadi kesalahan, coba lagi');
+  if(!r.ok){const m=(j&&j.message)||'Terjadi kesalahan, coba lagi';if(/terkunci/i.test(m)&&S&&!done&&!locked)kunciLayar();throw new Error(m)}
   return j;
 }
 
@@ -144,6 +155,7 @@ async function status(){
 async function mulai(){
   const s=await status();
   if(s.status==='selesai')return akhir(s.nilai);
+  if(s.status==='terkunci')return kunciLayar();
   $('hj').textContent=S.judul+' - '+S.nama;show('v-ujian');startTick();
   const a=D.find(x=>x.soal_id===s.soal_aktif&&!x.terkunci)||D.find(x=>!x.terkunci);
   if(!a)return fin();
@@ -252,18 +264,39 @@ function startTick(){
   },1000);
 }
 function pelanggaran(){
-  if(!S||done||!cur)return;
+  if(!S||done||!cur||locked)return;
   rpc('catat_pelanggaran',{...P(),p_jenis:'keluar halaman'}).then(r=>{
     if(r.selesai){akhir();return}
+    if(r.terkunci){kunciLayar();return}
     dlg('Anda keluar dari halaman ujian','Pelanggaran tercatat: '+r.pelanggaran+(r.maks>0?' dari '+r.maks+'. Jika mencapai batas, ujian otomatis dikumpulkan.':'.'),[['Mengerti']]);
   }).catch(()=>{});
 }
+function kunciLayar(){
+  locked=true;$('kmsg').textContent='';$('kode').value='';$('modal').hidden=true;$('sheet').hidden=true;show('v-kunci')}
+async function bukaKunci(){
+  const k=$('kode').value.trim();if(!k){$('kmsg').textContent='Masukkan kode dari pengawas.';return}
+  $('bkunci').disabled=true;
+  try{
+    const r=await rpc('buka_kunci',{...P(),p_kode:k});
+    if(r.selesai)return akhir();
+    if(r.ok){locked=false;await mulai()}else $('kmsg').textContent=r.pesan||'Kode salah'
+  }catch(e){$('kmsg').textContent=e.message}
+  $('bkunci').disabled=false}
+async function jadwal(){
+  try{
+    const L=await rpc('jadwal_ujian',{});if(!L||!L.length)return;
+    const b=$('jadwal');b.innerHTML='<b>Jadwal ujian</b>';
+    L.forEach(x=>{const m=new Date(x.mulai),e=new Date(x.selesai),d=document.createElement('div');d.style.cssText='font-size:14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)';
+      const hm=t=>t.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+      d.textContent=m.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'})+', '+hm(m)+' - '+hm(e)+' | '+(x.mapel||'')+(x.kelas?' | '+x.kelas:'');b.appendChild(d)});
+    b.hidden=false}catch(e){}}
 function akhir(n){
   done=true;clearInterval(tm);drop();$('modal').hidden=true;$('sheet').hidden=true;
   $('hasil').textContent=(n!=null)?'Nilai Anda: '+n:'';show('v-akhir');
   try{if(window.AndroidApp){window.AndroidApp.selesai();$('btutup').hidden=false}}catch(e){}
 }
 
+$('bkunci').onclick=bukaKunci;$('kode').onkeydown=e=>{if(e.key==='Enter')bukaKunci()};
 $('btutup').onclick=()=>{try{window.AndroidApp.keluar()}catch(e){}};
 $('bmasuk').onclick=masuk;
 $('tk').onkeydown=e=>{if(e.key==='Enter')masuk()};
@@ -280,7 +313,7 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 (async()=>{
   let s=null;try{s=JSON.parse(localStorage.getItem('cbt'))}catch(e){}
   if(s&&s.sid){S=s;try{await mulai();return}catch(e){if(/valid|masuk kembali/i.test(e.message)){drop();S=null}}}
-  show('v-login');
+  show('v-login');jadwal();
 })();
 </script>
 </body>
